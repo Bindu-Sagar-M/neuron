@@ -1,0 +1,101 @@
+OrderID,Product,Category,Quantity,Price,OrderDate,Region,Salesperson
+1001,Printer,Electronics,3,150.0,2023-05-24,North,Robert Brown
+1002,Keyboard,Electronics,4,75.0,2023-10-18,Central,Jane Smith
+1003,Stapler,Office Supplies,4,7.0,2023-01-17,Central,Laura Hill
+1004,Pen,Office Supplies,3,2.5,2023-01-19,South,Robert Brown
+1005,Stapler,Office Supplies,3,7.0,2023-05-18,West,Michael Green
+1006,Filing Cabinet,Furniture,4,250.0,2023-12-07,East,Sarah Black
+1007,Filing Cabinet,Furniture,1,250.0,2023-01-19,North,Robert Brown
+1008,Office Desk,Furniture,4,320.0,2023-09-02,East,Jane Smith
+1009,Webcam,Electronics,4,80.0,2023-07-28,Central,Emily White
+1010,Notebook,Office Supplies,2,5.0,2023-03-24,South,David King
+1011,Stapler,Office Supplies,5,7.0,2023-11-20,East,Robert Brown
+1012,Keyboard,Electronics,3,75.0,2023-12-16,West,John Doe
+1013,Filing Cabinet,Furniture,3,250.0,2023-07-16,North,Robert Brown
+1014,Keyboard,Electronics,4,75.0,2023-10-12,East,Robert Brown
+1015,Filing Cabinet,Furniture,2,250.0,2023-01-08,Central,Michael Green
+1016,Office Desk,Furniture,3,320.0,2023-02-12,East,Jane Smith
+1017,Keyboard,Electronics,1,75.0,2023-11-22,West,Jane Smith
+1018,Stapler,Office Supplies,1,7.0,2023-10-14,South,Robert Brown
+1019,Laptop,Electronics,5,1200.0,2023-10-13,North,Michael Green
+1020,Keyboard,Electronics,2,75.0,2023-04-20,West,Robert Brown
+1021,Monitor,Electronics,5,300.0,2023-03-28,West,Emily White
+1022,Mouse,Electronics,2,25.0,2023-12-10,North,John Doe
+1023,Desk Chair,Furniture,4,150.0,2023-12-12,South,Jane Smith
+1024,Webcam,Electronics,2,80.0,2023-05-18,Central,Sarah Black
+1025,Stapler,Office Supplies,2,7.0,2023-04-06,West,John Doe
+1026,Office Desk,Furniture,1,320.0,2023-08-16,West,Laura Hill
+1027,Stapler,Office Supplies,5,7.0,2023-09-02,Central,Sarah Black
+1028,Webcam,Electronics,4,80.0,2023-01-14,East,Emily White
+1029,Filing Cabinet,Furniture,5,250.0,2023-10-17,West,Emily White
+1030,Notebook,Office Supplies,5,5.0,2023-07-12,North,Laura Hill
+1031,Notebook,Office Supplies,3,5.0,2023-05-02,East,Michael Green
+1032,Stapler,Office Supplies,5,7.0,2023-07-10,South,John Doe
+1033,Monitor,Electronics,3,300.0,2023-03-09,North,Robert Brown
+1034,Filing Cabinet,Furniture,1,250.0,2023-08-01,Central,Sarah Black
+1035,Mouse,Electronics,2,25.0,2023-10-21,North,Sarah Black
+1036,Keyboard,Electronics,1,75.0,2023-09-24,South,John Doe
+1037,Filing Cabinet,Furniture,5,250.0,2023-02-09,South,Robert Brown
+1038,Desk Chair,Furniture,2,150.0,2023-10-11,East,Robert Brown
+1039,Mouse,Electronics,4,25.0,2023-04-18,West,Michael Green
+1040,Filing Cabinet,Furniture,3,250.0,2023-02-14,North,Robert Brown
+1041,Office Desk,Furniture,1,320.0,2023-07-29,North,Michael Green
+1042,Laptop,Electronics,3,1200.0,2023-04-05,South,Jane Smith
+1043,Filing Cabinet,Furniture,1,250.0,2023-07-06,West,John Doe
+1044,Keyboard,Electronics,5,75.0,2023-09-17,South,David King
+1045,Desk Chair,Furniture,3,150.0,2023-04-16,East,Sarah Black
+1046,Notebook,Office Supplies,5,5.0,2023-02-12,South,Laura Hill
+1047,Monitor,Electronics,2,300.0,2023-06-25,East,David King
+1048,Keyboard,Electronics,5,75.0,2023-11-28,Central,Jane Smith
+1049,Headphones,Electronics,3,50.0,2023-03-24,West,John Doe
+1050,Monitor,Electronics,1,300.0,2023-01-26,North,Robert Brown
+1051,Office Desk,Furniture,4,320.0,2023-12-07,South,David King
+1052,Desk Chair,Furniture,3,150.0,2023-08-11,South,Jane Smith
+1053,Webcam,Electronics,4,80.0,2023-05-18,West,John Doe
+1054,Notebook,Office Supplies,3,5.0,2023-05-16,South,Michael Green
+1055,Stapler,Office Supplies,2,7.0,2023-03-03,South,Jane Smith
+1056,Printer,Electronics,2,150.0,2023-11-13,North,David King
+1057,Printer,Electronics,4,150.0,2023-07-27,West,Sarah Black
+1058,Printer,Electronics,3,150.0,2023-01-19,South,Robert Brown
+1059,Monitor,Electronics,5,300.0,2023-06-03,South,David King
+1060,Pen,Office Supplies,5,2.5,2023-05-10,West,Robert Brown
+1061,Printer,Electronics,4,150.0,2023-02-12,North,Laura Hill
+1062,Stapler,Office Supplies,2,7.0,2023-04-20,East,John Doe
+1063,Laptop,Electronics,3,1200.0,2023-04-22,North,Laura Hill
+1064,Desk Chair,Furniture,1,150.0,2023-10-09,North,Jane Smith
+1065,Keyboard,Electronics,1,75.0,2023-11-06,West,David King
+1066,Monitor,Electronics,1,300.0,2023-08-25,South,Laura Hill
+1067,Notebook,Office Supplies,4,5.0,2023-12-16,South,Laura Hill
+1068,Printer,Electronics,3,150.0,2023-02-23,South,Laura Hill
+1069,Office Desk,Furniture,1,320.0,2023-12-13,East,Emily White
+1070,Laptop,Electronics,4,1200.0,2023-02-11,North,Sarah Black
+1071,Pen,Office Supplies,2,2.5,2023-07-20,West,David King
+1072,Keyboard,Electronics,3,75.0,2023-08-28,East,Emily White
+1073,Headphones,Electronics,3,50.0,2023-12-08,West,Michael Green
+1074,Webcam,Electronics,4,80.0,2023-04-21,Central,David King
+1075,Stapler,Office Supplies,5,7.0,2023-08-16,East,John Doe
+1076,Pen,Office Supplies,3,2.5,2023-02-09,West,Sarah Black
+1077,Monitor,Electronics,2,300.0,2023-11-13,Central,Emily White
+1078,Printer,Electronics,1,150.0,2023-03-24,North,Robert Brown
+1079,Headphones,Electronics,1,50.0,2023-03-18,Central,Jane Smith
+1080,Filing Cabinet,Furniture,2,250.0,2023-09-08,Central,Jane Smith
+1081,Mouse,Electronics,1,25.0,2023-09-17,Central,Laura Hill
+1082,Pen,Office Supplies,4,2.5,2023-09-09,Central,John Doe
+1083,Headphones,Electronics,4,50.0,2023-01-26,East,Michael Green
+1084,Pen,Office Supplies,3,2.5,2023-08-10,Central,Emily White
+1085,Office Desk,Furniture,3,320.0,2023-10-23,West,Emily White
+1086,Webcam,Electronics,4,80.0,2023-08-22,North,Robert Brown
+1087,Monitor,Electronics,2,300.0,2023-03-13,South,Jane Smith
+1088,Mouse,Electronics,5,25.0,2023-07-20,West,Emily White
+1089,Monitor,Electronics,3,300.0,2023-07-22,West,Jane Smith
+1090,Pen,Office Supplies,5,2.5,2023-01-09,South,Michael Green
+1091,Webcam,Electronics,3,80.0,2023-04-20,North,John Doe
+1092,Stapler,Office Supplies,4,7.0,2023-02-04,Central,John Doe
+1093,Desk Chair,Furniture,2,150.0,2023-10-18,Central,Robert Brown
+1094,Headphones,Electronics,2,50.0,2023-05-18,West,Michael Green
+1095,Laptop,Electronics,3,1200.0,2023-01-07,North,Jane Smith
+1096,Webcam,Electronics,1,80.0,2023-09-24,East,Jane Smith
+1097,Printer,Electronics,2,150.0,2023-11-20,Central,John Doe
+1098,Webcam,Electronics,2,80.0,2023-01-26,West,Michael Green
+1099,Laptop,Electronics,3,1200.0,2023-06-25,North,Sarah Black
+1100,Filing Cabinet,Furniture,2,250.0,2023-05-24,North,Laura Hill
