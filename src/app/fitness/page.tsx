@@ -752,7 +752,7 @@ function FitnessNav({ activeSection, setActiveSection }: { activeSection: string
                 <div className="flex space-x-4">
                     {navLinks.map((link) => (
                         <Button 
-                            key={link.name} 
+                            key={link.id} 
                             variant={activeSection === link.id ? 'secondary' : 'ghost'} 
                             onClick={() => setActiveSection(link.id)}
                             className="whitespace-nowrap"
@@ -791,7 +791,7 @@ export default function FitnessPage() {
   return (
     <>
     <FitnessNav activeSection={activeSection} setActiveSection={setActiveSection} />
-    <div className="container mx-auto py-8 px-4 flex-1">
+    <main className="container mx-auto py-8 px-4 flex-1">
        <header className="text-center mb-12">
         <h1 className="text-4xl md:text-5xl font-bold font-headline text-primary">Your Fitness Path</h1>
         <p className="text-lg text-muted-foreground mt-2 max-w-2xl mx-auto">
@@ -802,7 +802,7 @@ export default function FitnessPage() {
       <div className="flex flex-col gap-8 max-w-7xl mx-auto">
         {renderSection()}
       </div>
-    </div>
+    </main>
     </>
   );
 }
