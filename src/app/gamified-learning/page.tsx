@@ -184,4 +184,29 @@ export default function GamifiedLearningPage() {
         </CardHeader>
         <CardContent className="space-y-8">
             <Form {...form}>
-                 <form onSubmit={form.handleSubmit(handleStartG
+                 <form onSubmit={form.handleSubmit(handleStartGame)} className="flex items-start gap-4 justify-center">
+                    <FormField
+                    control={form.control}
+                    name="topic"
+                    render={({ field }) => (
+                        <FormItem className="w-full max-w-sm">
+                        <FormLabel className="sr-only">Topic</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g., 'Solar System', 'World History'" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                    <Button type="submit" disabled={gameState === 'loading'}>
+                        {gameState === 'loading' ? 'Starting...' : 'Start New Game'}
+                    </Button>
+                </form>
+            </Form>
+
+          {renderGameContent()}
+        </CardContent>
+      </Card>
+    </main>
+  );
+}
