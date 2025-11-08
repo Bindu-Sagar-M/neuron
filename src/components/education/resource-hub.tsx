@@ -103,9 +103,9 @@ function VideosTab({ topic }: { topic: string }) {
                 <p className="text-sm text-muted-foreground">{video.description}</p>
               </CardContent>
               <CardFooter>
-                 <Button asChild variant="secondary">
-                    <Link href={video.url} target="_blank">Watch Video</Link>
-                 </Button>
+                 <a href={video.url} target="_blank" rel="noopener noreferrer">
+                    <Button variant="secondary">Watch Video</Button>
+                 </a>
               </CardFooter>
             </Card>
         ))}
@@ -157,9 +157,9 @@ function ArticlesTab({ topic }: { topic: string }) {
                     <p className="text-sm text-muted-foreground">{article.summary}</p>
                 </CardContent>
                 <CardFooter>
-                    <Button asChild variant="secondary">
-                        <Link href={article.url} target="_blank">Read Article</Link>
-                    </Button>
+                    <a href={article.url} target="_blank" rel="noopener noreferrer">
+                        <Button variant="secondary">Read Article</Button>
+                    </a>
                 </CardFooter>
             </Card>
         ))}

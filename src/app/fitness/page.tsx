@@ -676,9 +676,9 @@ function BeginnerFitness() {
                                     <p className="text-sm text-muted-foreground">{video.description}</p>
                                 </CardContent>
                                 <CardFooter>
-                                    <Button asChild variant="secondary">
-                                        <Link href={video.url} target="_blank">Watch Video</Link>
-                                    </Button>
+                                    <a href={video.url} target="_blank" rel="noopener noreferrer">
+                                        <Button variant="secondary">Watch Video</Button>
+                                    </a>
                                 </CardFooter>
                              </Card>
                         ))}
