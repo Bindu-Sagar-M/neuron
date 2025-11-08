@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import {
   Card,
@@ -7,6 +9,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { ArrowRight, BookOpen, BrainCircuit, HeartPulse } from 'lucide-react';
+import React, { useRef, useEffect } from 'react';
 
 const paths = [
   {
@@ -29,26 +32,127 @@ const paths = [
   },
 ];
 
-const ShootingStars = () => {
-  const stars = Array.from({ length: 15 }).map((_, i) => {
-    const style = {
-      top: `${Math.random() * 100}%`,
-      left: `${Math.random() * 100}%`,
-      width: `${Math.random() * 2 + 100}px`,
-      animationDuration: `${Math.random() * 2 + 1}s`, // 1 to 3 seconds
-      animationDelay: `${Math.random() * 3}s`,
-    };
-    return <div key={i} className="shooting-star" style={style} />;
-  });
+const ParticleNetwork = () => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  return <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">{stars}</div>;
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let particlesArray: Particle[];
+    const numberOfParticles = 100;
+    const connectDistance = 120;
+
+    const resizeCanvas = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    resizeCanvas();
+
+    class Particle {
+      x: number;
+      y: number;
+      size: number;
+      speedX: number;
+      speedY: number;
+
+      constructor(x: number, y: number, size: number, speedX: number, speedY: number) {
+        this.x = x;
+        this.y = y;
+        this.size = size;
+        this.speedX = speedX;
+        this.speedY = speedY;
+      }
+
+      draw() {
+        if (!ctx) return;
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+        ctx.fill();
+      }
+
+      update() {
+        if (this.x > canvas.width || this.x < 0) {
+          this.speedX = -this.speedX;
+        }
+        if (this.y > canvas.height || this.y < 0) {
+          this.speedY = -this.speedY;
+        }
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.draw();
+      }
+    }
+
+    const init = () => {
+      particlesArray = [];
+      for (let i = 0; i < numberOfParticles; i++) {
+        const size = Math.random() * 1.5 + 1;
+        const x = Math.random() * (canvas.width - size * 2) + size;
+        const y = Math.random() * (canvas.height - size * 2) + size;
+        const speedX = Math.random() * 0.4 - 0.2;
+        const speedY = Math.random() * 0.4 - 0.2;
+        particlesArray.push(new Particle(x, y, size, speedX, speedY));
+      }
+    };
+
+    const connect = () => {
+      if (!ctx) return;
+      let opacityValue = 1;
+      for (let a = 0; a < particlesArray.length; a++) {
+        for (let b = a; b < particlesArray.length; b++) {
+          const distance =
+            ((particlesArray[a].x - particlesArray[b].x) * (particlesArray[a].x - particlesArray[b].x)) +
+            ((particlesArray[a].y - particlesArray[b].y) * (particlesArray[a].y - particlesArray[b].y));
+          if (distance < (connectDistance * connectDistance)) {
+            opacityValue = 1 - (distance / (connectDistance * connectDistance));
+            const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
+            const [h, s] = primaryColor.split(' ').map(parseFloat);
+            ctx.strokeStyle = `hsla(${h}, ${s}%, 50%, ${opacityValue})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+            ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+            ctx.stroke();
+          }
+        }
+      }
+    };
+    
+    let animationFrameId: number;
+    const animate = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < particlesArray.length; i++) {
+        particlesArray[i].update();
+      }
+      connect();
+      animationFrameId = requestAnimationFrame(animate);
+    };
+
+    init();
+    animate();
+    
+    window.addEventListener('resize', resizeCanvas);
+    
+    return () => {
+      window.removeEventListener('resize', resizeCanvas);
+      cancelAnimationFrame(animationFrameId);
+    };
+
+  }, []);
+
+  return <canvas ref={canvasRef} className="absolute top-0 left-0 w-full h-full -z-10 bg-background" />;
 };
 
 
 export default function Home() {
   return (
-    <main className="relative flex-1 flex flex-col items-center justify-center p-4 md:p-8 galaxy-bg overflow-hidden">
-      <ShootingStars />
+    <main className="relative flex-1 flex flex-col items-center justify-center p-4 md:p-8 overflow-hidden">
+      <ParticleNetwork />
       <div className="text-center mb-12 relative z-10">
         <h1 className="text-4xl md:text-6xl font-headline font-bold text-primary tracking-tight">
           Welcome to IntelliWell
