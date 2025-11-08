@@ -59,27 +59,30 @@ export default function SignupPage() {
 
   useEffect(() => {
     if (user && !isUserLoading) {
-        // Create user document in Firestore
-        if (firestore && user.uid && form.formState.isSubmitSuccessful) {
-          const userRef = doc(firestore, 'users', user.uid);
-          setDocumentNonBlocking(userRef, {
-              id: user.uid,
-              email: user.email,
-              firstName: form.getValues('firstName'),
-              lastName: form.getValues('lastName'),
-              createdAt: serverTimestamp(),
-              updatedAt: serverTimestamp(),
-          }, { merge: true });
-        }
-
-        redirect(next);
+      redirect(next);
     }
-  }, [user, isUserLoading, next, firestore, form]);
+  }, [user, isUserLoading, next]);
 
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!auth) return;
-    initiateEmailSignUp(auth, values.email, values.password, form.setError);
+    if (!auth || !firestore) return;
+    initiateEmailSignUp(
+        auth, 
+        values.email, 
+        values.password, 
+        form.setError,
+        (user) => {
+            const userRef = doc(firestore, 'users', user.uid);
+            setDocumentNonBlocking(userRef, {
+                id: user.uid,
+                email: user.email,
+                firstName: values.firstName,
+                lastName: values.lastName,
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp(),
+            }, { merge: true });
+        }
+    );
   }
   
   if (isUserLoading || user) {

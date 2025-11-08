@@ -1,11 +1,10 @@
-
 'use server';
 
 import { redirect } from 'next/navigation';
 import { explainTopic, type ExplainTopicInput } from '@/ai/flows/ai-powered-explanations';
-import { Auth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
-import { doc, setDoc, getFirestore, serverTimestamp, collection, addDoc } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { generatePracticeExam, type GeneratePracticeExamInput, type GeneratePracticeExamOutput } from '@/ai/flows/generate-practice-exam';
+import { initializeServerAdmin } from '@/firebase/server-admin';
 
 
 export async function searchTopicAction(formData: FormData) {
@@ -16,17 +15,15 @@ export async function searchTopicAction(formData: FormData) {
 
   if (userId) {
     try {
-        const firestore = getFirestore(initializeFirebase());
-        if (firestore && userId) {
-            const educationTopicsRef = collection(firestore, 'users', userId, 'educationTopics');
-            await addDoc(educationTopicsRef, {
-                userId: userId,
-                subject: subject,
-                topicName: topic,
-                difficultyLevel: 5, // default
-                searchDate: serverTimestamp()
-            });
-        }
+        const { firestore } = initializeServerAdmin();
+        const educationTopicsRef = collection(firestore, 'users', userId, 'educationTopics');
+        await addDoc(educationTopicsRef, {
+            userId: userId,
+            subject: subject,
+            topicName: topic,
+            difficultyLevel: 5, // default
+            searchDate: serverTimestamp()
+        });
     } catch (error) {
         console.error("Failed to save topic history:", error);
     }
@@ -67,16 +64,3 @@ export async function generatePracticeExamAction(
     return { questions: [] };
   }
 }
-
-
-// Duplicating initializeFirebase here to avoid module boundary issues with 'use client'
-import { firebaseConfig } from '@/firebase/config';
-import { initializeApp, getApps, getApp } from 'firebase/app';
-
-function initializeFirebase() {
-  if (!getApps().length) {
-     return initializeApp(firebaseConfig);
-  }
-  return getApp();
-}
-

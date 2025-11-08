@@ -5,6 +5,7 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   FirebaseError,
+  User,
 } from 'firebase/auth';
 import type { UseFormSetError } from 'react-hook-form';
 import type { LoginFormFields } from '@/app/login/page';
@@ -23,9 +24,16 @@ export function initiateEmailSignUp(
   authInstance: Auth,
   email: string,
   password: string,
-  setError: UseFormSetError<any>
+  setError: UseFormSetError<any>,
+  onSuccess?: (user: User) => void
 ): void {
-  createUserWithEmailAndPassword(authInstance, email, password).catch(
+  createUserWithEmailAndPassword(authInstance, email, password)
+  .then((userCredential) => {
+    if (onSuccess) {
+        onSuccess(userCredential.user);
+    }
+  })
+  .catch(
     (error: FirebaseError) => {
       if (error.code === 'auth/email-already-in-use') {
         setError('email', {

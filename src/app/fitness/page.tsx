@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition, useMemo, useRef } from 'react';
+import { useState, useTransition, useMemo, useRef, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,7 +15,7 @@ import { findCompetitions, type Competition } from '@/ai/flows/find-competitions
 import { findAnimatedFitnessVideos, type AnimatedVideo } from '@/ai/flows/find-animated-videos';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, serverTimestamp, doc, where, query, getDocs } from 'firebase/firestore';
+import { collection, serverTimestamp, doc, where, query, getDocs, writeBatch } from 'firebase/firestore';
 import { Calendar } from '@/components/ui/calendar';
 import { format, isToday } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
@@ -75,6 +75,10 @@ function WorkoutScheduler() {
     const { user, isUserLoading } = useUser();
     const firestore = useFirestore();
     const { toast } = useToast();
+    
+    const [localAvailability, setLocalAvailability] = useState<WithId<Availability>[]>([]);
+    const [localWorkouts, setLocalWorkouts] = useState<WithId<Workout>[]>([]);
+
 
     const workoutsQuery = useMemoFirebase(() => {
         if (!user || !firestore) return null;
@@ -88,24 +92,36 @@ function WorkoutScheduler() {
 
     const { data: scheduledWorkouts } = useCollection<Workout>(workoutsQuery);
     const { data: availabilityData } = useCollection<Availability>(availabilityQuery);
+    
+    useEffect(() => {
+        if (availabilityData) {
+            setLocalAvailability(availabilityData);
+        }
+    }, [availabilityData]);
+
+    useEffect(() => {
+        if (scheduledWorkouts) {
+            setLocalWorkouts(scheduledWorkouts);
+        }
+    }, [scheduledWorkouts]);
 
     const todaysWorkouts = useMemo(() => {
-        if (!scheduledWorkouts) return [];
+        if (!localWorkouts) return [];
         const todayStr = format(new Date(), 'yyyy-MM-dd');
-        return scheduledWorkouts.filter(w => w.date === todayStr);
-    }, [scheduledWorkouts]);
+        return localWorkouts.filter(w => w.date === todayStr);
+    }, [localWorkouts]);
 
     const scheduledDays = useMemo(() => {
-        return scheduledWorkouts?.map(w => new Date(w.date + 'T00:00:00')) || [];
-    }, [scheduledWorkouts]);
+        return localWorkouts?.map(w => new Date(w.date + 'T00:00:00')) || [];
+    }, [localWorkouts]);
     
     const freeDays = useMemo(() => {
-        return availabilityData?.filter(a => a.status === 'free').map(a => new Date(a.date + 'T00:00:00')) || [];
-    }, [availabilityData]);
+        return localAvailability?.filter(a => a.status === 'free').map(a => new Date(a.date + 'T00:00:00')) || [];
+    }, [localAvailability]);
     
     const busyDays = useMemo(() => {
-        return availabilityData?.filter(a => a.status === 'busy').map(a => new Date(a.date + 'T00:00:00')) || [];
-    }, [availabilityData]);
+        return localAvailability?.filter(a => a.status === 'busy').map(a => new Date(a.date + 'T00:00:00')) || [];
+    }, [localAvailability]);
 
 
     const handleGenerateWorkout = () => {
@@ -118,7 +134,7 @@ function WorkoutScheduler() {
     };
 
     const handleAddToSchedule = async () => {
-        if (!workout || !user || !date) {
+        if (!workout || !user || !date || !firestore) {
             toast({
                 variant: 'destructive',
                 title: 'Error',
@@ -127,9 +143,7 @@ function WorkoutScheduler() {
             return;
         }
 
-        if (!workoutsQuery) return;
-        
-        addDocumentNonBlocking(workoutsQuery, {
+        const newWorkout: Omit<Workout, 'id'> = {
             userId: user.uid,
             workoutName: workout.workoutName,
             date: format(date, 'yyyy-MM-dd'),
@@ -140,16 +154,28 @@ function WorkoutScheduler() {
                 instructions: ex.instructions,
             })),
             completed: false,
-        });
-        toast({
-            title: 'Workout Scheduled!',
-            description: `${workout.workoutName} has been added to your schedule for ${format(date, 'PPP')}.`,
-        });
-        setWorkout(null);
+        };
+        
+        try {
+            const workoutsCollection = collection(firestore, 'users', user.uid, 'workouts');
+            const docRef = await addDoc(workoutsCollection, newWorkout);
+            setLocalWorkouts(prev => [...prev, { ...newWorkout, id: docRef.id }]);
+            toast({
+                title: 'Workout Scheduled!',
+                description: `${workout.workoutName} has been added to your schedule for ${format(date, 'PPP')}.`,
+            });
+            setWorkout(null);
+        } catch (error) {
+            console.error("Error adding workout: ", error);
+            toast({ variant: 'destructive', title: 'Scheduling Failed' });
+        }
     };
     
     const handleToggleComplete = (workout: WithId<Workout>) => {
         if (!user || !firestore) return;
+        
+        setLocalWorkouts(prev => prev.map(w => w.id === workout.id ? { ...w, completed: !w.completed } : w));
+
         const workoutRef = doc(firestore, 'users', user.uid, 'workouts', workout.id);
         updateDocumentNonBlocking(workoutRef, { completed: !workout.completed });
         toast({
@@ -159,50 +185,37 @@ function WorkoutScheduler() {
     };
     
     const setAvailability = async (status: 'free' | 'busy') => {
-        if (!date || !user || !availabilityQuery) return;
+        if (!date || !user || !firestore) return;
     
         const dateString = format(date, 'yyyy-MM-dd');
-    
-        try {
-            const q = query(availabilityQuery, where("date", "==", dateString));
-            const querySnapshot = await getDocs(q);
-    
-            if (!querySnapshot.empty) {
-                const docToUpdate = querySnapshot.docs[0];
-                if (docToUpdate.data().status === status) {
-                    deleteDocumentNonBlocking(docToUpdate.ref);
-                    toast({
-                        title: 'Availability Cleared',
-                        description: `Your availability for ${format(date, 'PPP')} has been cleared.`,
-                    });
-                } else {
-                    updateDocumentNonBlocking(docToUpdate.ref, { status });
-                    toast({
-                        title: 'Availability Updated',
-                        description: `You've marked ${format(date, 'PPP')} as ${status}.`,
-                    });
-                }
-            } else {
-                const docId = `${user.uid}_${dateString}`;
-                const newAvailability = {
-                    userId: user.uid,
-                    date: dateString,
-                    status: status,
-                };
-                setDocumentNonBlocking(doc(availabilityQuery.firestore, availabilityQuery.path, docId), newAvailability, { merge: true });
+        const existing = localAvailability.find(a => a.date === dateString);
 
-                toast({
-                    title: 'Availability Set',
-                    description: `You've marked ${format(date, 'PPP')} as ${status}.`,
-                });
-            }
-        } catch (error) {
-            console.error("Error setting availability: ", error);
-            toast({
-                variant: 'destructive',
-                title: 'Update Failed',
-                description: 'Could not update your availability. Please try again.',
-            });
+        const availabilityCollection = collection(firestore, 'users', user.uid, 'availability');
+
+        if (existing) {
+             if (existing.status === status) {
+                 // Remove it
+                 setLocalAvailability(prev => prev.filter(a => a.id !== existing.id));
+                 deleteDocumentNonBlocking(doc(availabilityCollection, existing.id));
+                 toast({ title: 'Availability Cleared' });
+             } else {
+                 // Update it
+                 setLocalAvailability(prev => prev.map(a => a.id === existing.id ? {...a, status } : a));
+                 updateDocumentNonBlocking(doc(availabilityCollection, existing.id), { status });
+                 toast({ title: 'Availability Updated' });
+             }
+        } else {
+             // Add it
+             const docId = `${user.uid}_${dateString}`;
+             const newAvailability: Availability = {
+                 id: docId,
+                 userId: user.uid,
+                 date: dateString,
+                 status: status,
+             };
+             setLocalAvailability(prev => [...prev, newAvailability]);
+             setDocumentNonBlocking(doc(availabilityCollection, docId), newAvailability, { merge: true });
+             toast({ title: 'Availability Set' });
         }
     };
 
@@ -222,7 +235,7 @@ function WorkoutScheduler() {
             </CardHeader>
             <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-4">
-                    {user && scheduledWorkouts && <FitnessJourney workouts={scheduledWorkouts} />}
+                    {user && localWorkouts && <FitnessJourney workouts={localWorkouts} />}
                     <Textarea
                         placeholder="e.g., 'A 30-minute full-body workout for beginners at home, no equipment needed.' or 'A one-hour gym session focused on leg strength.'"
                         value={goal}
@@ -402,9 +415,9 @@ function YogaAndHomeWorkout() {
     const [homeWorkout, setHomeWorkout] = useState<GeneratedHomeWorkout | null>(null);
     const [isYogaPending, startYogaTransition] = useTransition();
     const [isWorkoutPending, startWorkoutTransition] = useTransition();
+    const [isAudioLoading, startAudioTransition] = useTransition();
 
     const [audioUrl, setAudioUrl] = useState<string | null>(null);
-    const [isAudioLoading, setIsAudioLoading] = useState(false);
     const [isAudioPlaying, setIsAudioPlaying] = useState(false);
     const audioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -421,12 +434,10 @@ function YogaAndHomeWorkout() {
 
     const handleGenerateAudio = () => {
         if (!yogaPoses) return;
-        setIsAudioLoading(true);
-        startTransition(async () => {
+        startAudioTransition(async () => {
              const textToSpeak = yogaPoses.poses.map(p => `Pose: ${p.poseName}. ${p.description} Benefits: ${p.benefits}`).join(' ');
             const audioResult = await generateYogaAudio({ textToSpeak });
             setAudioUrl(audioResult.audioUrl);
-            setIsAudioLoading(false);
         });
     };
 
