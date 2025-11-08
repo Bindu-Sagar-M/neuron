@@ -23,15 +23,12 @@ const nextConfig: NextConfig = {
         pathname: '/**',
       },
       {
-        protocol: 'https',
+        protocol: 'https' as const,
         hostname: 'picsum.photos',
         port: '',
         pathname: '/**',
       },
     ],
-  },
-  devIndicators: {
-    buildActivity: false,
   },
   // In a future major version of Next.js, this will be enabled by default.
   // We explicitly enable it here to avoid a warning.
