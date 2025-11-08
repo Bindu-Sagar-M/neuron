@@ -1,0 +1,101 @@
+OrderID,Product,Category,Price,Quantity,TotalPrice,OrderDate,Country
+1,Laptop,Electronics,1200,1,1200,2023-01-15,USA
+2,Smartphone,Electronics,800,2,1600,2023-01-16,Canada
+3,Keyboard,Electronics,100,5,500,2023-01-17,USA
+4,Mouse,Electronics,25,10,250,2023-01-18,UK
+5,Monitor,Electronics,300,2,600,2023-01-19,Germany
+6,T-shirt,Apparel,20,50,1000,2023-01-20,USA
+7,Jeans,Apparel,60,30,1800,2023-01-21,Canada
+8,Jacket,Apparel,150,10,1500,2023-01-22,USA
+9,Socks,Apparel,5,100,500,2023-01-23,UK
+10,Shoes,Apparel,80,20,1600,2023-01-24,Germany
+11,Coffee Maker,Home Goods,90,5,450,2023-01-25,USA
+12,Blender,Home Goods,50,8,400,2023-01-26,Canada
+13,Toaster,Home Goods,30,12,360,2023-01-27,USA
+14,Vacuum,Home Goods,200,3,600,2023-01-28,UK
+15,Microwave,Home Goods,120,4,480,2023-01-29,Germany
+16,Desk Chair,Furniture,180,2,360,2023-01-30,USA
+17,Bookshelf,Furniture,90,3,270,2023-01-31,Canada
+18,Table,Furniture,250,1,250,2023-02-01,USA
+19,Sofa,Furniture,700,1,700,2023-02-02,UK
+20,Bed,Furniture,500,1,500,2023-02-03,Germany
+21,Dumbbells,Sports,40,10,400,2023-02-04,USA
+22,Yoga Mat,Sports,20,30,600,2023-02-05,Canada
+23,Treadmill,Sports,900,1,900,2023-02-06,USA
+24,Basketball,Sports,25,20,500,2023-02-07,UK
+25,Bicycle,Sports,400,2,800,2023-02-08,Germany
+26,Headphones,Electronics,150,10,1500,2023-02-09,USA
+27,Camera,Electronics,600,2,1200,2023-02-10,Canada
+28,Printer,Electronics,200,4,800,2023-02-11,USA
+29,Tablet,Electronics,400,5,2000,2023-02-12,UK
+30,Smartwatch,Electronics,250,8,2000,2023-02-13,Germany
+31,Hoodie,Apparel,50,40,2000,2023-02-14,USA
+32,Shorts,Apparel,25,60,1500,2023-02-15,Canada
+33,Hat,Apparel,15,80,1200,2023-02-16,USA
+34,Scarf,Apparel,18,70,1260,2023-02-17,UK
+35,Gloves,Apparel,12,90,1080,2023-02-18,Germany
+36,Dishes,Home Goods,40,15,600,2023-02-19,USA
+37,Cutlery,Home Goods,30,20,600,2023-02-20,Canada
+38,Pots & Pans,Home Goods,150,5,750,2023-02-21,USA
+39,Towels,Home Goods,25,40,1000,2023-02-22,UK
+40,Lamps,Home Goods,45,10,450,2023-02-23,Germany
+41,Desk,Furniture,200,3,600,2023-02-24,USA
+42,Dresser,Furniture,300,2,600,2023-02-25,Canada
+43,Nightstand,Furniture,80,4,320,2023-02-26,USA
+44,Coffee Table,Furniture,120,3,360,2023-02-27,UK
+45,TV Stand,Furniture,150,2,300,2023-02-28,Germany
+46,Soccer Ball,Sports,20,50,1000,2023-03-01,USA
+47,Tennis Racket,Sports,80,10,800,2023-03-02,Canada
+48,Golf Clubs,Sports,500,2,1000,2023-03-03,USA
+49,Skateboard,Sports,70,15,1050,2023-03-04,UK
+50,Rollerblades,Sports,90,12,1080,2023-03-05,Germany
+51,External Hard Drive,Electronics,100,8,800,2023-03-06,USA
+52,Webcam,Electronics,60,15,900,2023-03-07,Canada
+53,Microphone,Electronics,80,10,800,2023-03-08,USA
+54,Projector,Electronics,300,3,900,2023-03-09,UK
+55,Gaming Console,Electronics,500,4,2000,2023-03-10,Germany
+56,Sweater,Apparel,45,30,1350,2023-03-11,USA
+57,Dress,Apparel,70,20,1400,2023-03-12,Canada
+58,Skirt,Apparel,40,25,1000,2023-03-13,USA
+59,Blouse,Apparel,35,35,1225,2023-03-14,UK
+60,Suit,Apparel,250,5,1250,2023-03-15,Germany
+61,Rug,Home Goods,100,6,600,2023-03-16,USA
+62,Curtains,Home Goods,50,10,500,2023-03-17,Canada
+63,Picture Frame,Home Goods,15,50,750,2023-03-18,USA
+64,Candles,Home Goods,10,100,1000,2023-03-19,UK
+65,Vase,Home Goods,20,30,600,2023-03-20,Germany
+66,Ottoman,Furniture,70,4,280,2023-03-21,USA
+67,Dining Chairs,Furniture,80,6,480,2023-03-22,Canada
+68,Bar Stools,Furniture,60,8,480,2023-03-23,USA
+69,Filing Cabinet,Furniture,120,3,360,2023-03-24,UK
+70,Accent Chair,Furniture,220,2,440,2023-03-25,Germany
+71,Football,Sports,22,40,880,2023-03-26,USA
+72,Baseball Bat,Sports,35,25,875,2023-03-27,Canada
+73,Hockey Stick,Sports,60,15,900,2023-03-28,USA
+74,Boxing Gloves,Sports,40,20,800,2023-03-29,UK
+75,Jump Rope,Sports,10,100,1000,2023-03-30,Germany
+76,Speaker,Electronics,120,7,840,2023-03-31,USA
+77,Drone,Electronics,400,2,800,2023-04-01,Canada
+78,VR Headset,Electronics,350,3,1050,2023-04-02,USA
+79,GoPro,Electronics,300,4,1200,2023-04-03,UK
+80,Kindle,Electronics,130,10,1300,2023-04-04,Germany
+81,Trench Coat,Apparel,180,8,1440,2023-04-05,USA
+82,Swimsuit,Apparel,40,25,1000,2023-04-06,Canada
+83,Pajamas,Apparel,30,30,900,2023-04-07,USA
+84,Robe,Apparel,50,20,1000,2023-04-08,UK
+85,Sandals,Apparel,25,40,1000,2023-04-09,Germany
+86,Couch,Furniture,800,1,800,2023-04-10,USA
+87,Armchair,Furniture,250,2,500,2023-04-11,Canada
+88,Dining Table,Furniture,400,1,400,2023-04-12,USA
+89,Sideboard,Furniture,350,1,350,2023-04-13,UK
+90,Bookcase,Furniture,180,2,360,2023-04-14,Germany
+91,Blinds,Home Goods,60,10,600,2023-04-15,USA
+92,Air Fryer,Home Goods,100,6,600,2023-04-16,Canada
+93,Stand Mixer,Home Goods,300,2,600,2023-04-17,USA
+94,Food Processor,Home Goods,150,4,600,2023-04-18,UK
+95,Electric Kettle,Home Goods,40,15,600,2023-04-19,Germany
+96,Weight Bench,Sports,120,5,600,2023-04-20,USA
+97,Pull-up Bar,Sports,30,20,600,2023-04-21,Canada
+98,Kettlebell,Sports,25,24,600,2023-04-22,USA
+99,Resistance Bands,Sports,15,40,600,2023-04-23,UK
+100,Foam Roller,Sports,20,30,600,2023-04-24,Germany
