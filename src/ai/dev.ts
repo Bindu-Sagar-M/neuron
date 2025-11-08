@@ -7,3 +7,6 @@ import '@/ai/flows/generate-flashcards.ts';
 import '@/ai/flows/generate-quiz.ts';
 import '@/ai/flows/generate-faqs.ts';
 import '@/ai/flows/generate-practice-exam.ts';
+import '@/ai/flows/find-videos.ts';
+import '@/ai/flows/find-articles.ts';
+import '@/ai/flows/find-examples.ts';
