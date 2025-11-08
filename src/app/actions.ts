@@ -16,14 +16,16 @@ export async function searchTopicAction(formData: FormData) {
   if (userId) {
     try {
         const { firestore } = initializeServerAdmin();
-        const educationTopicsRef = collection(firestore, 'users', userId, 'educationTopics');
-        await addDoc(educationTopicsRef, {
-            userId: userId,
-            subject: subject,
-            topicName: topic,
-            difficultyLevel: 5, // default
-            searchDate: serverTimestamp()
-        });
+        if (firestore) {
+            const educationTopicsRef = collection(firestore, 'users', userId, 'educationTopics');
+            await addDoc(educationTopicsRef, {
+                userId: userId,
+                subject: subject,
+                topicName: topic,
+                difficultyLevel: 5, // default
+                searchDate: serverTimestamp()
+            });
+        }
     } catch (error) {
         console.error("Failed to save topic history:", error);
     }

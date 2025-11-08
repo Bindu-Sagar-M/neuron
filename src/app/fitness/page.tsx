@@ -15,12 +15,11 @@ import { findCompetitions, type Competition } from '@/ai/flows/find-competitions
 import { findAnimatedFitnessVideos, type AnimatedVideo } from '@/ai/flows/find-animated-videos';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, serverTimestamp, doc, where, query, getDocs, writeBatch } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, doc, where, query, getDocs, writeBatch, updateDoc, deleteDoc } from 'firebase/firestore';
 import { Calendar } from '@/components/ui/calendar';
 import { format, isToday } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import type { WithId, Workout, Availability } from '@/lib/types';
-import { addDocumentNonBlocking, setDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Input } from '@/components/ui/input';
 import Link from 'next/link';
 import { Progress } from '@/components/ui/progress';
@@ -75,10 +74,6 @@ function WorkoutScheduler() {
     const { user, isUserLoading } = useUser();
     const firestore = useFirestore();
     const { toast } = useToast();
-    
-    const [localAvailability, setLocalAvailability] = useState<WithId<Availability>[]>([]);
-    const [localWorkouts, setLocalWorkouts] = useState<WithId<Workout>[]>([]);
-
 
     const workoutsQuery = useMemoFirebase(() => {
         if (!user || !firestore) return null;
@@ -90,38 +85,26 @@ function WorkoutScheduler() {
         return collection(firestore, 'users', user.uid, 'availability');
     }, [firestore, user]);
 
-    const { data: scheduledWorkouts } = useCollection<Workout>(workoutsQuery);
-    const { data: availabilityData } = useCollection<Availability>(availabilityQuery);
-    
-    useEffect(() => {
-        if (availabilityData) {
-            setLocalAvailability(availabilityData);
-        }
-    }, [availabilityData]);
-
-    useEffect(() => {
-        if (scheduledWorkouts) {
-            setLocalWorkouts(scheduledWorkouts);
-        }
-    }, [scheduledWorkouts]);
+    const { data: scheduledWorkouts, isLoading: isWorkoutsLoading } = useCollection<Workout>(workoutsQuery);
+    const { data: availabilityData, isLoading: isAvailabilityLoading } = useCollection<Availability>(availabilityQuery);
 
     const todaysWorkouts = useMemo(() => {
-        if (!localWorkouts) return [];
+        if (!scheduledWorkouts) return [];
         const todayStr = format(new Date(), 'yyyy-MM-dd');
-        return localWorkouts.filter(w => w.date === todayStr);
-    }, [localWorkouts]);
+        return scheduledWorkouts.filter(w => w.date === todayStr);
+    }, [scheduledWorkouts]);
 
     const scheduledDays = useMemo(() => {
-        return localWorkouts?.map(w => new Date(w.date + 'T00:00:00')) || [];
-    }, [localWorkouts]);
+        return scheduledWorkouts?.map(w => new Date(w.date + 'T00:00:00')) || [];
+    }, [scheduledWorkouts]);
     
     const freeDays = useMemo(() => {
-        return localAvailability?.filter(a => a.status === 'free').map(a => new Date(a.date + 'T00:00:00')) || [];
-    }, [localAvailability]);
+        return availabilityData?.filter(a => a.status === 'free').map(a => new Date(a.date + 'T00:00:00')) || [];
+    }, [availabilityData]);
     
     const busyDays = useMemo(() => {
-        return localAvailability?.filter(a => a.status === 'busy').map(a => new Date(a.date + 'T00:00:00')) || [];
-    }, [localAvailability]);
+        return availabilityData?.filter(a => a.status === 'busy').map(a => new Date(a.date + 'T00:00:00')) || [];
+    }, [availabilityData]);
 
 
     const handleGenerateWorkout = () => {
@@ -158,8 +141,7 @@ function WorkoutScheduler() {
         
         try {
             const workoutsCollection = collection(firestore, 'users', user.uid, 'workouts');
-            const docRef = await addDoc(workoutsCollection, newWorkout);
-            setLocalWorkouts(prev => [...prev, { ...newWorkout, id: docRef.id }]);
+            await addDoc(workoutsCollection, newWorkout);
             toast({
                 title: 'Workout Scheduled!',
                 description: `${workout.workoutName} has been added to your schedule for ${format(date, 'PPP')}.`,
@@ -173,11 +155,8 @@ function WorkoutScheduler() {
     
     const handleToggleComplete = (workout: WithId<Workout>) => {
         if (!user || !firestore) return;
-        
-        setLocalWorkouts(prev => prev.map(w => w.id === workout.id ? { ...w, completed: !w.completed } : w));
-
         const workoutRef = doc(firestore, 'users', user.uid, 'workouts', workout.id);
-        updateDocumentNonBlocking(workoutRef, { completed: !workout.completed });
+        updateDoc(workoutRef, { completed: !workout.completed });
         toast({
             title: `Workout ${workout.completed ? 'Marked Incomplete' : 'Completed!'}`,
             description: `Great job on ${workout.workoutName}!`,
@@ -185,36 +164,27 @@ function WorkoutScheduler() {
     };
     
     const setAvailability = async (status: 'free' | 'busy') => {
-        if (!date || !user || !firestore) return;
+        if (!date || !user || !firestore || !availabilityData) return;
     
         const dateString = format(date, 'yyyy-MM-dd');
-        const existing = localAvailability.find(a => a.date === dateString);
-
+        const existing = availabilityData.find(a => a.date === dateString);
         const availabilityCollection = collection(firestore, 'users', user.uid, 'availability');
 
         if (existing) {
              if (existing.status === status) {
-                 // Remove it
-                 setLocalAvailability(prev => prev.filter(a => a.id !== existing.id));
-                 deleteDocumentNonBlocking(doc(availabilityCollection, existing.id));
+                 deleteDoc(doc(availabilityCollection, existing.id));
                  toast({ title: 'Availability Cleared' });
              } else {
-                 // Update it
-                 setLocalAvailability(prev => prev.map(a => a.id === existing.id ? {...a, status } : a));
-                 updateDocumentNonBlocking(doc(availabilityCollection, existing.id), { status });
+                 updateDoc(doc(availabilityCollection, existing.id), { status });
                  toast({ title: 'Availability Updated' });
              }
         } else {
-             // Add it
-             const docId = `${user.uid}_${dateString}`;
-             const newAvailability: Availability = {
-                 id: docId,
+             const newAvailability: Omit<Availability, 'id'> = {
                  userId: user.uid,
                  date: dateString,
                  status: status,
              };
-             setLocalAvailability(prev => [...prev, newAvailability]);
-             setDocumentNonBlocking(doc(availabilityCollection, docId), newAvailability, { merge: true });
+             await addDoc(availabilityCollection, newAvailability);
              toast({ title: 'Availability Set' });
         }
     };
@@ -235,7 +205,7 @@ function WorkoutScheduler() {
             </CardHeader>
             <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-4">
-                    {user && localWorkouts && <FitnessJourney workouts={localWorkouts} />}
+                    {user && scheduledWorkouts && <FitnessJourney workouts={scheduledWorkouts} />}
                     <Textarea
                         placeholder="e.g., 'A 30-minute full-body workout for beginners at home, no equipment needed.' or 'A one-hour gym session focused on leg strength.'"
                         value={goal}
