@@ -4,15 +4,26 @@ import { useState, useTransition } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Calendar, Dumbbell, UtensilsCrossed } from "lucide-react";
+import { Calendar as CalendarIcon, Dumbbell, UtensilsCrossed } from "lucide-react";
 import { generateWorkout, type GeneratedWorkout } from '@/ai/flows/generate-workout';
 import { generateDietPlan, type GeneratedDietPlan } from '@/ai/flows/generate-diet-plan';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useUser, useFirestore } from '@/firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { format } from 'date-fns';
+import { useToast } from '@/hooks/use-toast';
 
-function WorkoutGenerator() {
+function WorkoutScheduler() {
     const [goal, setGoal] = useState('');
     const [workout, setWorkout] = useState<GeneratedWorkout | null>(null);
     const [isPending, startTransition] = useTransition();
+    const [date, setDate] = useState<Date | undefined>(new Date());
+
+    const { user } = useUser();
+    const firestore = useFirestore();
+    const { toast } = useToast();
 
     const handleGenerateWorkout = () => {
         if (!goal) return;
@@ -23,6 +34,41 @@ function WorkoutGenerator() {
         });
     };
 
+    const handleAddToSchedule = async () => {
+        if (!workout || !user || !date) {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'You must be logged in and have a workout and date selected.',
+            });
+            return;
+        }
+
+        try {
+            const workoutsRef = collection(firestore, 'users', user.uid, 'workouts');
+            await addDoc(workoutsRef, {
+                userId: user.uid,
+                workoutName: workout.workoutName,
+                date: format(date, 'yyyy-MM-dd'),
+                exercises: workout.exercises,
+                completed: false,
+                createdAt: serverTimestamp(),
+            });
+            toast({
+                title: 'Workout Scheduled!',
+                description: `${workout.workoutName} has been added to your schedule for ${format(date, 'PPP')}.`,
+            });
+        } catch (error) {
+            console.error("Error adding workout to schedule: ", error);
+            toast({
+                variant: 'destructive',
+                title: 'Scheduling Failed',
+                description: 'There was a problem adding the workout to your schedule. Please try again.',
+            });
+        }
+    };
+
+
     return (
         <Card className="flex-1 w-full">
             <CardHeader>
@@ -30,10 +76,10 @@ function WorkoutGenerator() {
                     <Dumbbell className="w-16 h-16 text-accent" />
                 </div>
                 <CardTitle className="font-headline text-3xl text-center">
-                    AI Workout Generator
+                    AI Workout Scheduler
                 </CardTitle>
                 <CardDescription className="text-center">
-                    Describe your fitness goal, available time, and any preferences. Our AI will create a workout for you.
+                    Describe your fitness goal, and our AI will create a workout. Then, add it to your schedule.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -70,10 +116,28 @@ function WorkoutGenerator() {
                                 </Card>
                             ))}
                         </div>
-                         <Button className="mt-6 w-full">
-                            <Calendar className="mr-2" />
-                            Add to My Schedule (Coming Soon)
-                        </Button>
+                        <div className="mt-6 space-y-4">
+                             <Popover>
+                                <PopoverTrigger asChild>
+                                <Button variant={"outline"} className="w-full justify-start text-left font-normal">
+                                    <CalendarIcon className="mr-2 h-4 w-4" />
+                                    {date ? format(date, "PPP") : <span>Pick a date</span>}
+                                </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0">
+                                    <Calendar
+                                        mode="single"
+                                        selected={date}
+                                        onSelect={setDate}
+                                        initialFocus
+                                    />
+                                </PopoverContent>
+                            </Popover>
+                            <Button onClick={handleAddToSchedule} disabled={!user || !date} className="w-full">
+                                <CalendarIcon className="mr-2" />
+                                Add to My Schedule
+                            </Button>
+                        </div>
                     </div>
                 )}
             </CardContent>
@@ -160,7 +224,7 @@ export default function FitnessPage() {
       </header>
 
       <div className="flex flex-col md:flex-row gap-8 max-w-6xl mx-auto">
-        <WorkoutGenerator />
+        <WorkoutScheduler />
         <DietPlanner />
       </div>
     </div>
