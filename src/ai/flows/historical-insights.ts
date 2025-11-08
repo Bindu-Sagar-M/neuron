@@ -9,6 +9,8 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { getFirestore, collection, query, where, getDocs, orderBy, limit } from 'firebase/firestore';
+import { initializeFirebase } from '@/firebase';
 
 const HistoricalInsightsInputSchema = z.object({
   subject: z.string().describe('The subject for which to retrieve search history.'),
@@ -21,21 +23,25 @@ const HistoricalInsightsOutputSchema = z.object({
 });
 export type HistoricalInsightsOutput = z.infer<typeof HistoricalInsightsOutputSchema>;
 
-export async function getHistoricalInsights(input: HistoricalInsightsInput): Promise<HistoricalInsightsOutput> {
-  return historicalInsightsFlow(input);
+async function getTopicHistoryFromDB(userId: string, subject: string): Promise<string[]> {
+    const { firestore } = initializeFirebase();
+    const topicsRef = collection(firestore, `users/${userId}/educationTopics`);
+    const q = query(
+        topicsRef, 
+        where("subject", "==", subject),
+        orderBy("searchDate", "desc"),
+        limit(5)
+    );
+
+    const querySnapshot = await getDocs(q);
+    const topics: string[] = [];
+    querySnapshot.forEach((doc) => {
+        topics.push(doc.data().topicName);
+    });
+    // Remove duplicates
+    return [...new Set(topics)];
 }
 
-const prompt = ai.definePrompt({
-  name: 'historicalInsightsPrompt',
-  input: {schema: HistoricalInsightsInputSchema},
-  output: {schema: HistoricalInsightsOutputSchema},
-  prompt: `You are a helpful assistant that provides the history of topics searched for a particular subject by a user.
-
-  Subject: {{{subject}}}
-
-  Provide a list of topics that the user has previously searched for in the given subject. If no topics were searched return an empty list.
-  Topics:`, // Handlebars
-});
 
 const historicalInsightsFlow = ai.defineFlow(
   {
@@ -43,12 +49,26 @@ const historicalInsightsFlow = ai.defineFlow(
     inputSchema: HistoricalInsightsInputSchema,
     outputSchema: HistoricalInsightsOutputSchema,
   },
-  async input => {
-    // TODO: Integrate with a database or storage to persist and retrieve topic history based on userId and subject.
-    // For now, return an empty array as a placeholder.
-    // const topicHistory = await getTopicHistoryFromDatabase(input.userId, input.subject);
-    // return { topicHistory };
-    const {output} = await prompt(input);
+  async ({ userId, subject }) => {
+    const topicHistory = await getTopicHistoryFromDB(userId, subject);
+    
+    const prompt = ai.definePrompt({
+        name: 'historicalInsightsPrompt',
+        prompt: `You are a helpful assistant. Based on the user's recent search history for the subject "${subject}", you can see what they've been studying.
+        
+        Recent topics:
+        ${topicHistory.length > 0 ? topicHistory.map(t => `- ${t}`).join('\n') : "No recent topics found."}
+        
+        Return the list of topics provided.`,
+        output: { schema: HistoricalInsightsOutputSchema },
+    });
+
+    const { output } = await prompt({ userId, subject });
     return output!;
   }
 );
+
+
+export async function getHistoricalInsights(input: HistoricalInsightsInput): Promise<HistoricalInsightsOutput> {
+  return historicalInsightsFlow(input);
+}
