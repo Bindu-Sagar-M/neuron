@@ -4,11 +4,12 @@ import { useState, useTransition, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Calendar as CalendarIcon, Dumbbell, UtensilsCrossed, CheckCircle, XCircle, Heart, Sparkles } from "lucide-react";
+import { Calendar as CalendarIcon, Dumbbell, UtensilsCrossed, CheckCircle, XCircle, Heart, Sparkles, HelpCircle } from "lucide-react";
 import { generateWorkout, type GeneratedWorkout } from '@/ai/flows/generate-workout';
 import { generateDietPlan, type GeneratedDietPlan } from '@/ai/flows/generate-diet-plan';
 import { generateYogaPoses, type GeneratedYogaPose } from '@/ai/flows/generate-yoga-poses';
 import { generateHomeWorkout, type GeneratedHomeWorkout } from '@/ai/flows/generate-home-workout';
+import { answerHealthQuestion, type AnswerHealthQuestionOutput } from '@/ai/flows/answer-health-question';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, serverTimestamp, doc, where, query, getDocs } from 'firebase/firestore';
@@ -121,11 +122,17 @@ function WorkoutScheduler() {
                 }
             } else {
                 const docId = `${user.uid}_${dateString}`;
-                setDocumentNonBlocking(doc(availabilityQuery.firestore, availabilityQuery.path, docId), {
+                const newAvailability = {
                     userId: user.uid,
                     date: dateString,
                     status: status,
-                });
+                };
+                // Ensure id field is set if your schema/types require it. 
+                // Firestore generates the ID, but your local type might want it.
+                // Let's assume non-blocking call handles it or you adjust the type.
+                // For example: setDocumentNonBlocking(doc(availabilityQuery.firestore, availabilityQuery.path, docId), { ...newAvailability, id: docId });
+                setDocumentNonBlocking(doc(availabilityQuery.firestore, availabilityQuery.path, docId), newAvailability, { merge: true });
+
                 toast({
                     title: 'Availability Set',
                     description: `You've marked ${format(date, 'PPP')} as ${status}.`,
@@ -215,7 +222,7 @@ function WorkoutScheduler() {
                           selected: {
                             backgroundColor: 'hsl(var(--primary))',
                             color: 'hsl(var(--primary-foreground))',
-                            borderRadius: '50%',
+                            borderRadius: '0.375rem',
                           },
                           today: {
                             color: 'hsl(var(--primary))',
@@ -419,6 +426,65 @@ function YogaAndHomeWorkout() {
     );
 }
 
+function HealthQnA() {
+    const [question, setQuestion] = useState('');
+    const [answer, setAnswer] = useState<AnswerHealthQuestionOutput | null>(null);
+    const [isPending, startTransition] = useTransition();
+
+    const handleAskQuestion = () => {
+        if (!question) return;
+        startTransition(async () => {
+            setAnswer(null);
+            const result = await answerHealthQuestion({ question });
+            setAnswer(result);
+        });
+    };
+
+    return (
+        <Card className="w-full">
+            <CardHeader>
+                <div className="flex justify-center mb-4">
+                    <HelpCircle className="w-16 h-16 text-accent" />
+                </div>
+                <CardTitle className="font-headline text-3xl text-center">
+                    Health & Fitness Q&A
+                </CardTitle>
+                <CardDescription className="text-center">
+                    Ask our AI anything about health, fitness, and nutrition.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <Textarea
+                    placeholder="e.g., 'What are the benefits of intermittent fasting?' or 'How can I improve my running stamina?'"
+                    value={question}
+                    onChange={(e) => setQuestion(e.target.value)}
+                    rows={3}
+                />
+                <Button onClick={handleAskQuestion} disabled={isPending || !question} className="w-full">
+                    {isPending ? 'Finding Answer...' : 'Ask AI Expert'}
+                </Button>
+
+                {isPending && (
+                    <div className="space-y-4 pt-4">
+                        <Skeleton className="h-6 w-full" />
+                        <Skeleton className="h-6 w-full" />
+                        <Skeleton className="h-6 w-5/6" />
+                    </div>
+                )}
+
+                {answer && (
+                    <div className="pt-6">
+                        <div
+                            className="prose dark:prose-invert max-w-none"
+                            dangerouslySetInnerHTML={{ __html: answer.answer.replace(/\n/g, '<br />') }}
+                        />
+                    </div>
+                )}
+            </CardContent>
+        </Card>
+    );
+}
+
 
 export default function FitnessPage() {
   return (
@@ -434,6 +500,7 @@ export default function FitnessPage() {
         <WorkoutScheduler />
         <YogaAndHomeWorkout />
         <DietPlanner />
+        <HealthQnA />
       </div>
     </div>
   );
