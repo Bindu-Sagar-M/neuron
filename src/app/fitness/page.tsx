@@ -1,16 +1,17 @@
 'use client';
 
 import { useState, useTransition, useMemo } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Calendar as CalendarIcon, Dumbbell, UtensilsCrossed, CheckCircle, XCircle, Heart, Sparkles, HelpCircle, Trophy, Flag, Mountain } from "lucide-react";
+import { Calendar as CalendarIcon, Dumbbell, UtensilsCrossed, CheckCircle, XCircle, Heart, Sparkles, HelpCircle, Trophy, Flag, Mountain, GraduationCap } from "lucide-react";
 import { generateWorkout, type GeneratedWorkout } from '@/ai/flows/generate-workout';
 import { generateDietPlan, type GeneratedDietPlan } from '@/ai/flows/generate-diet-plan';
 import { generateYogaPoses, type GeneratedYogaPose } from '@/ai/flows/generate-yoga-poses';
 import { generateHomeWorkout, type GeneratedHomeWorkout } from '@/ai/flows/generate-home-workout';
 import { answerHealthQuestion, type AnswerHealthQuestionOutput } from '@/ai/flows/answer-health-question';
 import { findCompetitions, type Competition } from '@/ai/flows/find-competitions';
+import { findAnimatedFitnessVideos, type AnimatedVideo } from '@/ai/flows/find-animated-videos';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, serverTimestamp, doc, where, query, getDocs } from 'firebase/firestore';
@@ -625,24 +626,89 @@ function BodyArena() {
     );
   }
 
+function BeginnerFitness() {
+    const [topic, setTopic] = useState('');
+    const [videos, setVideos] = useState<AnimatedVideo[]>([]);
+    const [isPending, startTransition] = useTransition();
+
+    const handleFindVideos = () => {
+        if (!topic) return;
+        startTransition(async () => {
+            setVideos([]);
+            const result = await findAnimatedFitnessVideos({ topic });
+            setVideos(result.videos);
+        });
+    };
+
+    return (
+        <Card className="w-full">
+            <CardHeader>
+                <div className="flex justify-center mb-4">
+                    <GraduationCap className="w-16 h-16 text-accent" />
+                </div>
+                <CardTitle className="font-headline text-3xl text-center">
+                    Fitness for Beginners
+                </CardTitle>
+                <CardDescription className="text-center">
+                    New to fitness? Learn the basics with AI-suggested animated videos.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <div className="flex gap-4">
+                    <Input
+                        placeholder="e.g., 'How to do a squat', 'Beginner yoga'"
+                        value={topic}
+                        onChange={(e) => setTopic(e.target.value)}
+                    />
+                    <Button onClick={handleFindVideos} disabled={isPending || !topic}>
+                        {isPending ? 'Searching...' : 'Find Videos'}
+                    </Button>
+                </div>
+                {isPending && <div className="grid grid-cols-1 md:grid-cols-2 gap-4"><Skeleton className="h-40" /><Skeleton className="h-40" /></div>}
+                {videos.length > 0 && (
+                     <div className="pt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {videos.map((video, index) => (
+                             <Card key={index}>
+                                <CardHeader>
+                                    <CardTitle className='text-base'>{video.title}</CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    <p className="text-sm text-muted-foreground">{video.description}</p>
+                                </CardContent>
+                                <CardFooter>
+                                    <Button asChild variant="secondary">
+                                        <Link href={video.url} target="_blank">Watch Video</Link>
+                                    </Button>
+                                </CardFooter>
+                             </Card>
+                        ))}
+                    </div>
+                )}
+            </CardContent>
+        </Card>
+    );
+}
+
 const navLinks = [
     { name: 'Scheduler', id: 'scheduler' },
     { name: 'Yoga & Home', id: 'yoga-home' },
     { name: 'Diet Planner', id: 'diet-planner' },
     { name: 'Health Q&A', id: 'health-qna' },
     { name: 'Body Arena', id: 'body-arena' },
+    { name: 'Beginner Fitness', id: 'beginner-fitness' },
   ];
   
 function FitnessNav({ activeSection, setActiveSection }: { activeSection: string, setActiveSection: (id: string) => void }) {
     return (
         <nav className="sticky top-[65px] z-40 bg-background/80 backdrop-blur-md border-b">
-            <div className="container mx-auto flex justify-center items-center p-2">
+            <div className="container mx-auto flex justify-center items-center p-2 overflow-x-auto">
                 <div className="flex space-x-4">
                     {navLinks.map((link) => (
                         <Button 
                             key={link.name} 
                             variant={activeSection === link.id ? 'secondary' : 'ghost'} 
                             onClick={() => setActiveSection(link.id)}
+                            className="whitespace-nowrap"
                         >
                             {link.name}
                         </Button>
@@ -668,6 +734,8 @@ export default function FitnessPage() {
             return <HealthQnA />;
         case 'body-arena':
             return <BodyArena />;
+        case 'beginner-fitness':
+            return <BeginnerFitness />;
         default:
             return <WorkoutScheduler />;
     }
@@ -691,5 +759,3 @@ export default function FitnessPage() {
     </>
   );
 }
-
-    
