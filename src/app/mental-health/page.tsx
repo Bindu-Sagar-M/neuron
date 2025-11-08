@@ -3,7 +3,7 @@
 import { useState, useTransition, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { BrainCircuit, Wind, Sparkles, BookHeart, Music, Loader2, Play, Pause, Volume2 } from "lucide-react";
+import { Brain, Wind, Sparkles, BookHeart, Music, Loader2, Play, Pause, Volume2 } from "lucide-react";
 import { generateMeditation, type GeneratedMeditation } from '@/ai/flows/generate-meditation';
 import { generateBreathingExercise, type GeneratedBreathingExercise } from '@/ai/flows/generate-breathing-exercise';
 import { suggestBooks, type BookSuggestion } from '@/ai/flows/suggest-books';
@@ -331,7 +331,7 @@ export default function MentalHealthPage() {
     <main className="container mx-auto py-8 px-4 flex-1">
       <header className="text-center mb-12">
         <div className="flex justify-center mb-4">
-            <BrainCircuit className="w-16 h-16 text-primary" />
+            <Brain className="w-16 h-16 text-primary" />
         </div>
         <h1 className="text-4xl md:text-5xl font-bold font-headline text-primary">Mental Wellness Hub</h1>
         <p className="text-lg text-muted-foreground mt-2 max-w-2xl mx-auto">
