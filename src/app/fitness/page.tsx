@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState, useTransition, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -8,22 +8,34 @@ import { Calendar as CalendarIcon, Dumbbell, UtensilsCrossed } from "lucide-reac
 import { generateWorkout, type GeneratedWorkout } from '@/ai/flows/generate-workout';
 import { generateDietPlan, type GeneratedDietPlan } from '@/ai/flows/generate-diet-plan';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useUser, useFirestore } from '@/firebase';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { Calendar } from '@/components/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
+import type { WithId, Workout } from '@/lib/types';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+
 
 function WorkoutScheduler() {
     const [goal, setGoal] = useState('');
     const [workout, setWorkout] = useState<GeneratedWorkout | null>(null);
     const [isPending, startTransition] = useTransition();
     const [date, setDate] = useState<Date | undefined>(new Date());
-
     const { user } = useUser();
     const firestore = useFirestore();
     const { toast } = useToast();
+
+    const workoutsQuery = useMemoFirebase(() => {
+        if (!user) return null;
+        return collection(firestore, 'users', user.uid, 'workouts');
+    }, [firestore, user]);
+
+    const { data: scheduledWorkouts } = useCollection<Workout>(workoutsQuery);
+
+    const scheduledDays = useMemo(() => {
+        return scheduledWorkouts?.map(w => new Date(w.date + 'T00:00:00')) || [];
+    }, [scheduledWorkouts]);
 
     const handleGenerateWorkout = () => {
         if (!goal) return;
@@ -39,14 +51,13 @@ function WorkoutScheduler() {
             toast({
                 variant: 'destructive',
                 title: 'Error',
-                description: 'You must be logged in and have a workout and date selected.',
+                description: 'You must be logged in, have a workout generated, and a date selected.',
             });
             return;
         }
 
         try {
-            const workoutsRef = collection(firestore, 'users', user.uid, 'workouts');
-            await addDoc(workoutsRef, {
+            await addDoc(workoutsQuery!, {
                 userId: user.uid,
                 workoutName: workout.workoutName,
                 date: format(date, 'yyyy-MM-dd'),
@@ -58,6 +69,7 @@ function WorkoutScheduler() {
                 title: 'Workout Scheduled!',
                 description: `${workout.workoutName} has been added to your schedule for ${format(date, 'PPP')}.`,
             });
+            setWorkout(null);
         } catch (error) {
             console.error("Error adding workout to schedule: ", error);
             toast({
@@ -70,7 +82,7 @@ function WorkoutScheduler() {
 
 
     return (
-        <Card className="flex-1 w-full">
+        <Card className="w-full">
             <CardHeader>
                 <div className="flex justify-center mb-4">
                     <Dumbbell className="w-16 h-16 text-accent" />
@@ -79,67 +91,66 @@ function WorkoutScheduler() {
                     AI Workout Scheduler
                 </CardTitle>
                 <CardDescription className="text-center">
-                    Describe your fitness goal, and our AI will create a workout. Then, add it to your schedule.
+                    Generate a workout and add it to your calendar. Days with scheduled workouts will be highlighted.
                 </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-                <Textarea
-                    placeholder="e.g., 'A 30-minute full-body workout for beginners at home, no equipment needed.' or 'A one-hour gym session focused on leg strength.'"
-                    value={goal}
-                    onChange={(e) => setGoal(e.target.value)}
-                    rows={3}
-                />
-                <Button onClick={handleGenerateWorkout} disabled={isPending || !goal} className="w-full">
-                    {isPending ? 'Generating Workout...' : 'Generate My Workout'}
-                </Button>
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="space-y-4">
+                    <Textarea
+                        placeholder="e.g., 'A 30-minute full-body workout for beginners at home, no equipment needed.' or 'A one-hour gym session focused on leg strength.'"
+                        value={goal}
+                        onChange={(e) => setGoal(e.target.value)}
+                        rows={3}
+                    />
+                    <Button onClick={handleGenerateWorkout} disabled={isPending || !goal} className="w-full">
+                        {isPending ? 'Generating Workout...' : 'Generate My Workout'}
+                    </Button>
 
-                {isPending && (
-                    <div className="space-y-4 pt-4">
-                        <Skeleton className="h-8 w-1/3" />
-                        <div className="space-y-2">
-                            <Skeleton className="h-6 w-full" />
-                            <Skeleton className="h-6 w-5/6" />
+                    {isPending && (
+                        <div className="space-y-4 pt-4">
+                            <Skeleton className="h-8 w-1/3" />
+                            <div className="space-y-2">
+                                <Skeleton className="h-6 w-full" />
+                                <Skeleton className="h-6 w-5/6" />
+                            </div>
                         </div>
-                    </div>
-                )}
+                    )}
 
-                {workout && (
-                    <div className="pt-6">
-                        <h3 className="text-2xl font-bold font-headline">{workout.workoutName}</h3>
-                        <p className="text-muted-foreground mb-4">{workout.workoutDescription}</p>
-                        <div className="space-y-4">
-                            {workout.exercises.map((ex, index) => (
-                                <Card key={index} className="p-4 bg-background/50">
-                                    <h4 className="font-bold">{ex.exerciseName}</h4>
-                                    <p className="text-sm text-muted-foreground">{ex.sets} x {ex.reps}</p>
-                                    <p className="mt-2 text-sm">{ex.instructions}</p>
-                                </Card>
-                            ))}
-                        </div>
-                        <div className="mt-6 space-y-4">
-                             <Popover>
-                                <PopoverTrigger asChild>
-                                <Button variant={"outline"} className="w-full justify-start text-left font-normal">
-                                    <CalendarIcon className="mr-2 h-4 w-4" />
-                                    {date ? format(date, "PPP") : <span>Pick a date</span>}
+                    {workout && (
+                        <div className="pt-6">
+                            <h3 className="text-2xl font-bold font-headline">{workout.workoutName}</h3>
+                            <p className="text-muted-foreground mb-4">{workout.workoutDescription}</p>
+                            <div className="space-y-4">
+                                {workout.exercises.map((ex, index) => (
+                                    <Card key={index} className="p-4 bg-background/50">
+                                        <h4 className="font-bold">{ex.exerciseName}</h4>
+                                        <p className="text-sm text-muted-foreground">{ex.sets} x {ex.reps}</p>
+                                        <p className="mt-2 text-sm">{ex.instructions}</p>
+                                    </Card>
+                                ))}
+                            </div>
+                             <div className="mt-6 space-y-4">
+                                <p className="text-sm text-center text-muted-foreground">Select a date on the calendar to schedule this workout.</p>
+                                <Button onClick={handleAddToSchedule} disabled={!user || !date} className="w-full">
+                                    <CalendarIcon className="mr-2" />
+                                    Add to My Schedule
                                 </Button>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-auto p-0">
-                                    <Calendar
-                                        mode="single"
-                                        selected={date}
-                                        onSelect={setDate}
-                                        initialFocus
-                                    />
-                                </PopoverContent>
-                            </Popover>
-                            <Button onClick={handleAddToSchedule} disabled={!user || !date} className="w-full">
-                                <CalendarIcon className="mr-2" />
-                                Add to My Schedule
-                            </Button>
+                            </div>
                         </div>
-                    </div>
-                )}
+                    )}
+                </div>
+                 <div className="flex justify-center">
+                    <Calendar
+                        mode="single"
+                        selected={date}
+                        onSelect={setDate}
+                        className="rounded-md border"
+                        modifiers={{ scheduled: scheduledDays }}
+                        modifiersClassNames={{
+                            scheduled: 'bg-primary/20 text-primary-foreground',
+                        }}
+                    />
+                </div>
             </CardContent>
         </Card>
     );
@@ -160,7 +171,7 @@ function DietPlanner() {
     };
     
     return (
-        <Card className="flex-1 w-full">
+        <Card className="w-full">
             <CardHeader>
                  <div className="flex justify-center mb-4">
                     <UtensilsCrossed className="w-16 h-16 text-accent" />
@@ -223,7 +234,7 @@ export default function FitnessPage() {
         </p>
       </header>
 
-      <div className="flex flex-col md:flex-row gap-8 max-w-6xl mx-auto">
+      <div className="flex flex-col gap-8 max-w-7xl mx-auto">
         <WorkoutScheduler />
         <DietPlanner />
       </div>
