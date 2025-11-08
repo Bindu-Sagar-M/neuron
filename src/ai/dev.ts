@@ -11,3 +11,4 @@ import '@/ai/flows/find-videos.ts';
 import '@/ai/flows/find-articles.ts';
 import '@/ai/flows/find-examples.ts';
 import '@/ai/flows/generate-rapid-questions.ts';
+import '@/ai/flows/generate-game-challenge.ts';
