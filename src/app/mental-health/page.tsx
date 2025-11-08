@@ -3,7 +3,7 @@
 import { useState, useTransition, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Brain, Wind, Sparkles, BookHeart, Music, Loader2, Play, Pause, Volume2 } from "lucide-react";
+import { Brain, Wind, Sparkles, BookHeart, Music, Loader2, Play, Pause } from "lucide-react";
 import { generateMeditation, type GeneratedMeditation } from '@/ai/flows/generate-meditation';
 import { generateBreathingExercise, type GeneratedBreathingExercise } from '@/ai/flows/generate-breathing-exercise';
 import { suggestBooks, type BookSuggestion } from '@/ai/flows/suggest-books';
@@ -229,17 +229,6 @@ function MusicSuggestions() {
         }
     };
 
-    const toggleAudio = () => {
-        if (audioRef.current) {
-            if (isAudioPlaying) {
-                audioRef.current.pause();
-            } else {
-                audioRef.current.play();
-            }
-            setIsAudioPlaying(!isAudioPlaying);
-        }
-    };
-
     return (
         <div className="space-y-4">
             <Select onValueChange={setTheme} value={theme}>
@@ -297,8 +286,7 @@ function SoothingSuggestions() {
         <Card className="w-full">
             <CardHeader>
                 <div className="flex justify-center mb-4">
-                    <BookHeart className="w-16 h-16 text-accent inline-block mr-4" />
-                    <Music className="w-16 h-16 text-accent inline-block" />
+                    <Wind className="w-16 h-16 text-accent" />
                 </div>
                 <CardTitle className="font-headline text-3xl text-center">
                     Soothing Suggestions
