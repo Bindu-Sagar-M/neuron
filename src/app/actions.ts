@@ -3,6 +3,8 @@
 
 import { redirect } from 'next/navigation';
 import { explainTopic, type ExplainTopicInput } from '@/ai/flows/ai-powered-explanations';
+import { Auth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
+import { doc, setDoc, getFirestore, serverTimestamp } from 'firebase/firestore';
 
 export async function searchTopicAction(formData: FormData) {
   const topic = formData.get('topic') as string;
