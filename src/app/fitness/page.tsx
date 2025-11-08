@@ -4,13 +4,12 @@ import { useState, useTransition } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BrainCircuit, Calendar, Dumbbell, Sparkles } from "lucide-react";
+import { Calendar, Dumbbell, UtensilsCrossed } from "lucide-react";
 import { generateWorkout, type GeneratedWorkout } from '@/ai/flows/generate-workout';
 import { generateDietPlan, type GeneratedDietPlan } from '@/ai/flows/generate-diet-plan';
 import { Skeleton } from '@/components/ui/skeleton';
 
-function WorkoutScheduler() {
+function WorkoutGenerator() {
     const [goal, setGoal] = useState('');
     const [workout, setWorkout] = useState<GeneratedWorkout | null>(null);
     const [isPending, startTransition] = useTransition();
@@ -25,13 +24,15 @@ function WorkoutScheduler() {
     };
 
     return (
-        <Card>
+        <Card className="flex-1 w-full">
             <CardHeader>
-                <CardTitle className="font-headline flex items-center gap-2">
-                    <Dumbbell className="w-6 h-6 text-primary" />
+                <div className="flex justify-center mb-4">
+                    <Dumbbell className="w-16 h-16 text-accent" />
+                </div>
+                <CardTitle className="font-headline text-3xl text-center">
                     AI Workout Generator
                 </CardTitle>
-                <CardDescription>
+                <CardDescription className="text-center">
                     Describe your fitness goal, available time, and any preferences. Our AI will create a workout for you.
                 </CardDescription>
             </CardHeader>
@@ -42,7 +43,7 @@ function WorkoutScheduler() {
                     onChange={(e) => setGoal(e.target.value)}
                     rows={3}
                 />
-                <Button onClick={handleGenerateWorkout} disabled={isPending || !goal}>
+                <Button onClick={handleGenerateWorkout} disabled={isPending || !goal} className="w-full">
                     {isPending ? 'Generating Workout...' : 'Generate My Workout'}
                 </Button>
 
@@ -62,14 +63,14 @@ function WorkoutScheduler() {
                         <p className="text-muted-foreground mb-4">{workout.workoutDescription}</p>
                         <div className="space-y-4">
                             {workout.exercises.map((ex, index) => (
-                                <Card key={index} className="p-4">
+                                <Card key={index} className="p-4 bg-background/50">
                                     <h4 className="font-bold">{ex.exerciseName}</h4>
                                     <p className="text-sm text-muted-foreground">{ex.sets} x {ex.reps}</p>
-                                    <p className="mt-2">{ex.instructions}</p>
+                                    <p className="mt-2 text-sm">{ex.instructions}</p>
                                 </Card>
                             ))}
                         </div>
-                         <Button className="mt-6">
+                         <Button className="mt-6 w-full">
                             <Calendar className="mr-2" />
                             Add to My Schedule (Coming Soon)
                         </Button>
@@ -95,14 +96,16 @@ function DietPlanner() {
     };
     
     return (
-        <Card>
+        <Card className="flex-1 w-full">
             <CardHeader>
-                <CardTitle className="font-headline flex items-center gap-2">
-                    <BrainCircuit className="w-6 h-6 text-primary" />
+                 <div className="flex justify-center mb-4">
+                    <UtensilsCrossed className="w-16 h-16 text-accent" />
+                </div>
+                <CardTitle className="font-headline text-3xl text-center">
                     AI Diet Planner
                 </CardTitle>
-                <CardDescription>
-                    Tell us about your workout routine and dietary needs. Our AI will suggest a diet plan.
+                <CardDescription className="text-center">
+                    Tell us about your workout routine and dietary needs. Our AI will suggest a personalized diet plan.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -112,7 +115,7 @@ function DietPlanner() {
                     onChange={(e) => setPrefs(e.target.value)}
                     rows={3}
                 />
-                <Button onClick={handleGeneratePlan} disabled={isPending || !prefs}>
+                <Button onClick={handleGeneratePlan} disabled={isPending || !prefs} className="w-full">
                     {isPending ? 'Analyzing Needs...' : 'Generate My Diet Plan'}
                 </Button>
 
@@ -132,9 +135,9 @@ function DietPlanner() {
                         <p className="text-muted-foreground mb-4">{dietPlan.planDescription}</p>
                         <div className="space-y-4">
                             {dietPlan.meals.map((meal, index) => (
-                                <Card key={index} className="p-4">
+                                <Card key={index} className="p-4 bg-background/50">
                                     <h4 className="font-bold">{meal.mealName}</h4>
-                                    <p className="text-sm text-muted-foreground">{meal.description}</p>
+                                    <p className="mt-1 text-sm">{meal.description}</p>
                                 </Card>
                             ))}
                         </div>
@@ -152,26 +155,14 @@ export default function FitnessPage() {
        <header className="text-center mb-12">
         <h1 className="text-4xl md:text-5xl font-bold font-headline text-primary">Your Fitness Path</h1>
         <p className="text-lg text-muted-foreground mt-2 max-w-2xl mx-auto">
-          Intelligent tools to help you schedule workouts and plan your diet effectively.
+          Intelligent tools to help you generate workouts and diet plans effectively.
         </p>
       </header>
 
-      <Tabs defaultValue="schedule" className="w-full max-w-4xl mx-auto">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="schedule">
-            <Dumbbell className="mr-2"/> Schedule-OOO
-          </TabsTrigger>
-          <TabsTrigger value="diet">
-            <Sparkles className="mr-2"/> AI Diet Planner
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent value="schedule" className="py-6">
-          <WorkoutScheduler />
-        </TabsContent>
-        <TabsContent value="diet" className="py-6">
-          <DietPlanner />
-        </TabsContent>
-      </Tabs>
+      <div className="flex flex-col md:flex-row gap-8 max-w-6xl mx-auto">
+        <WorkoutGenerator />
+        <DietPlanner />
+      </div>
     </div>
   );
 }
