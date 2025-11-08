@@ -14,3 +14,5 @@ import '@/ai/flows/generate-rapid-questions.ts';
 import '@/ai/flows/generate-game-challenge.ts';
 import '@/ai/flows/generate-workout.ts';
 import '@/ai/flows/generate-diet-plan.ts';
+import '@/ai/flows/generate-yoga-poses.ts';
+import '@/ai/flows/generate-home-workout.ts';

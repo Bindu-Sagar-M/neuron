@@ -4,9 +4,11 @@ import { useState, useTransition, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Calendar as CalendarIcon, Dumbbell, UtensilsCrossed, CheckCircle, XCircle } from "lucide-react";
+import { Calendar as CalendarIcon, Dumbbell, UtensilsCrossed, CheckCircle, XCircle, Heart, Sparkles } from "lucide-react";
 import { generateWorkout, type GeneratedWorkout } from '@/ai/flows/generate-workout';
 import { generateDietPlan, type GeneratedDietPlan } from '@/ai/flows/generate-diet-plan';
+import { generateYogaPoses, type GeneratedYogaPose } from '@/ai/flows/generate-yoga-poses';
+import { generateHomeWorkout, type GeneratedHomeWorkout } from '@/ai/flows/generate-home-workout';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, serverTimestamp, doc, where, query, getDocs } from 'firebase/firestore';
@@ -15,6 +17,7 @@ import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import type { WithId, Workout, Availability } from '@/lib/types';
 import { addDocumentNonBlocking, setDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { Input } from '@/components/ui/input';
 
 
 function WorkoutScheduler() {
@@ -208,10 +211,29 @@ function WorkoutScheduler() {
                             free: freeDays,
                             busy: busyDays
                         }}
-                        modifiersClassNames={{
-                            scheduled: 'bg-primary text-primary-foreground',
-                            free: 'bg-green-500 text-white',
-                            busy: 'bg-red-500 text-white line-through'
+                        modifiersStyles={{
+                          selected: {
+                            backgroundColor: 'hsl(var(--primary))',
+                            color: 'hsl(var(--primary-foreground))',
+                            borderRadius: '50%',
+                          },
+                          today: {
+                            color: 'hsl(var(--primary))',
+                            fontWeight: 'bold',
+                          },
+                          scheduled: { 
+                            backgroundColor: 'hsl(var(--accent))',
+                            color: 'hsl(var(--accent-foreground))',
+                          },
+                          free: {
+                            backgroundColor: 'hsl(120 70% 90%)',
+                            color: 'hsl(120 100% 20%)',
+                          },
+                          busy: {
+                            backgroundColor: 'hsl(0 70% 90%)',
+                            color: 'hsl(0 100% 20%)',
+                            textDecoration: 'line-through'
+                          }
                         }}
                     />
                      <div className="flex gap-4">
@@ -223,9 +245,9 @@ function WorkoutScheduler() {
                         </Button>
                     </div>
                     <div className='flex flex-col gap-2 text-sm text-muted-foreground'>
-                        <div className='flex items-center gap-2'><span className='w-4 h-4 rounded-full bg-primary'></span>Scheduled Workout</div>
-                        <div className='flex items-center gap-2'><span className='w-4 h-4 rounded-full bg-green-500'></span>Free Day</div>
-                        <div className='flex items-center gap-2'><span className='w-4 h-4 rounded-full bg-red-500'></span>Busy Day</div>
+                        <div className='flex items-center gap-2'><span className='w-4 h-4 rounded-full' style={{backgroundColor: 'hsl(var(--accent))'}}></span>Scheduled Workout</div>
+                        <div className='flex items-center gap-2'><span className='w-4 h-4 rounded-full' style={{backgroundColor: 'hsl(120 70% 90%)'}}></span>Free Day</div>
+                        <div className='flex items-center gap-2'><span className='w-4 h-4 rounded-full' style={{backgroundColor: 'hsl(0 70% 90%)'}}></span>Busy Day</div>
                     </div>
                 </div>
             </CardContent>
@@ -300,6 +322,103 @@ function DietPlanner() {
     );
 }
 
+function YogaAndHomeWorkout() {
+    const [age, setAge] = useState('');
+    const [constraints, setConstraints] = useState('');
+    const [yogaPoses, setYogaPoses] = useState<GeneratedYogaPose | null>(null);
+    const [homeWorkout, setHomeWorkout] = useState<GeneratedHomeWorkout | null>(null);
+    const [isYogaPending, startYogaTransition] = useTransition();
+    const [isWorkoutPending, startWorkoutTransition] = useTransition();
+
+    const handleGenerateYoga = () => {
+        if (!age) return;
+        startYogaTransition(async () => {
+            setYogaPoses(null);
+            const result = await generateYogaPoses({ age: parseInt(age), constraints });
+            setYogaPoses(result);
+        });
+    };
+
+    const handleGenerateHomeWorkout = () => {
+        startWorkoutTransition(async () => {
+            setHomeWorkout(null);
+            const result = await generateHomeWorkout();
+            setHomeWorkout(result);
+        });
+    };
+
+    return (
+        <Card className="w-full">
+            <CardHeader>
+                 <div className="flex justify-center mb-4">
+                    <Heart className="w-16 h-16 text-accent" />
+                </div>
+                <CardTitle className="font-headline text-3xl text-center">
+                    Yoga &amp; Home Workout
+                </CardTitle>
+                <CardDescription className="text-center">
+                    Quick wellness sessions for your busy days. Get personalized yoga poses or a 20-minute home workout.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="space-y-4">
+                    <h3 className="text-2xl font-bold font-headline flex items-center gap-2"><Sparkles className="text-accent" /> AI Yoga Assistant</h3>
+                    <Input 
+                        type="number" 
+                        placeholder="Your age" 
+                        value={age} 
+                        onChange={(e) => setAge(e.target.value)} 
+                    />
+                    <Textarea 
+                        placeholder="e.g., 'Bad knees', 'Tight hamstrings', 'Limited flexibility'" 
+                        value={constraints}
+                        onChange={(e) => setConstraints(e.target.value)}
+                        rows={2}
+                    />
+                    <Button onClick={handleGenerateYoga} disabled={isYogaPending || !age} className="w-full">
+                        {isYogaPending ? 'Suggesting Poses...' : 'Suggest Yoga Poses'}
+                    </Button>
+                    {isYogaPending && <Skeleton className="h-40 w-full" />}
+                    {yogaPoses && (
+                        <div className="pt-4 space-y-4">
+                            {yogaPoses.poses.map((pose, index) => (
+                                <Card key={index} className="p-4 bg-background/50">
+                                    <h4 className="font-bold">{pose.poseName}</h4>
+                                    <p className="text-sm mt-1">{pose.description}</p>
+                                    <p className="text-sm text-primary mt-2"><strong>Benefits:</strong> {pose.benefits}</p>
+                                </Card>
+                            ))}
+                        </div>
+                    )}
+                </div>
+
+                <div className="space-y-4">
+                    <h3 className="text-2xl font-bold font-headline flex items-center gap-2"><Sparkles className="text-accent" /> 20-Min Home Workout</h3>
+                     <CardDescription>
+                        No equipment needed. Just press the button to get a quick and effective workout.
+                    </CardDescription>
+                    <Button onClick={handleGenerateHomeWorkout} disabled={isWorkoutPending} className="w-full">
+                        {isWorkoutPending ? 'Generating Workout...' : 'Generate 20-Min Workout'}
+                    </Button>
+                    {isWorkoutPending && <Skeleton className="h-40 w-full" />}
+                    {homeWorkout && (
+                         <div className="pt-4 space-y-4">
+                             <h4 className="text-xl font-bold font-headline">{homeWorkout.workoutName}</h4>
+                            {homeWorkout.exercises.map((ex, index) => (
+                                <Card key={index} className="p-4 bg-background/50">
+                                    <h5 className="font-bold">{ex.exerciseName}</h5>
+                                    <p className="text-sm text-muted-foreground">{ex.duration}</p>
+                                    <p className="mt-2 text-sm">{ex.instructions}</p>
+                                </Card>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
+
 
 export default function FitnessPage() {
   return (
@@ -313,6 +432,7 @@ export default function FitnessPage() {
 
       <div className="flex flex-col gap-8 max-w-7xl mx-auto">
         <WorkoutScheduler />
+        <YogaAndHomeWorkout />
         <DietPlanner />
       </div>
     </div>
