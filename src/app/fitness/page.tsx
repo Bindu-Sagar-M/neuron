@@ -8,12 +8,13 @@ import { Calendar as CalendarIcon, Dumbbell, UtensilsCrossed, CheckCircle, XCirc
 import { generateWorkout, type GeneratedWorkout } from '@/ai/flows/generate-workout';
 import { generateDietPlan, type GeneratedDietPlan } from '@/ai/flows/generate-diet-plan';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useUser, useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking, setDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
-import { collection, addDoc, serverTimestamp, setDoc, doc, deleteDoc, where, query, getDocs } from 'firebase/firestore';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, serverTimestamp, doc, where, query, getDocs } from 'firebase/firestore';
 import { Calendar } from '@/components/ui/calendar';
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import type { WithId, Workout, Availability } from '@/lib/types';
+import { addDocumentNonBlocking, setDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 
 function WorkoutScheduler() {
@@ -36,7 +37,7 @@ function WorkoutScheduler() {
     }, [firestore, user]);
 
     const { data: scheduledWorkouts } = useCollection<Workout>(workoutsQuery);
-    const { data: availabilityData, isLoading: isAvailabilityLoading } = useCollection<Availability>(availabilityQuery);
+    const { data: availabilityData } = useCollection<Availability>(availabilityQuery);
 
     const scheduledDays = useMemo(() => {
         return scheduledWorkouts?.map(w => new Date(w.date + 'T00:00:00')) || [];
@@ -78,7 +79,6 @@ function WorkoutScheduler() {
             date: format(date, 'yyyy-MM-dd'),
             exercises: workout.exercises,
             completed: false,
-            createdAt: serverTimestamp(),
         });
         toast({
             title: 'Workout Scheduled!',
@@ -112,12 +112,14 @@ function WorkoutScheduler() {
                     });
                 }
             } else {
+                // Since availabilityId is based on userId and date, we can construct it client-side
+                // to make the document ID predictable. This helps in avoiding duplicates.
                 const docId = `${user.uid}_${dateString}`;
                 setDocumentNonBlocking(doc(availabilityQuery, docId), {
                     userId: user.uid,
                     date: dateString,
                     status: status,
-                }, { merge: false });
+                }, { merge: false }); // Use merge:false to create new doc
                 toast({
                     title: 'Availability Set',
                     description: `You've marked ${format(date, 'PPP')} as ${status}.`,
@@ -313,5 +315,3 @@ export default function FitnessPage() {
     </div>
   );
 }
-
-    
