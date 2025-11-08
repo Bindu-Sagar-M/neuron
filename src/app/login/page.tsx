@@ -25,22 +25,25 @@ import { useAuth, useUser } from '@/firebase';
 import { initiateEmailSignIn } from '@/firebase/non-blocking-login';
 import { redirect } from 'next/navigation';
 import { useEffect } from 'react';
+import type { UseFormSetError } from 'react-hook-form';
 
 const formSchema = z.object({
   email: z.string().email({
     message: 'Please enter a valid email address.',
   }),
-  password: z.string().min(6, {
-    message: 'Password must be at least 6 characters.',
+  password: z.string().min(1, {
+    message: 'Password is required.',
   }),
 });
+
+export type LoginFormFields = z.infer<typeof formSchema>;
 
 export default function LoginPage() {
   const searchParams = useSearchParams();
   const next = searchParams.get('next') || '/';
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<LoginFormFields>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: '',
@@ -54,8 +57,9 @@ export default function LoginPage() {
     }
   }, [user, isUserLoading, next]);
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    initiateEmailSignIn(auth, values.email, values.password);
+  function onSubmit(values: LoginFormFields) {
+    if (!auth) return;
+    initiateEmailSignIn(auth, values.email, values.password, form.setError);
   }
 
   if (isUserLoading || user) {
