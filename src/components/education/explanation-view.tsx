@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { getExplanationAction } from '@/app/actions';
+import { getExplanationAction, generatePracticeExamAction } from '@/app/actions';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { debounce } from '@/lib/utils';
@@ -39,6 +39,8 @@ import {
   DialogClose,
 } from '@/components/ui/dialog';
 import { ScrollArea } from '../ui/scroll-area';
+import { type ExamQuestion } from '@/ai/flows/generate-practice-exam';
+
 
 interface ExplanationViewProps {
   topic: string;
@@ -266,6 +268,67 @@ function FaqsDialog({ topic }: { topic: string }) {
     );
 }
 
+function PracticeExamDialog({
+  topic,
+  description,
+  isGenerating,
+  onGenerate,
+  questions,
+  error,
+}: {
+  topic: string;
+  description: string;
+  isGenerating: boolean;
+  onGenerate: () => void;
+  questions: ExamQuestion[];
+  error: string | null;
+}) {
+  return (
+    <Dialog onOpenChange={(open) => !open && onGenerate()}>
+      <DialogTrigger asChild>
+        <Button onClick={onGenerate} disabled={isGenerating || !description}>
+          {isGenerating ? 'Generating...' : 'Generate Exam'}
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Custom Practice Exam on: {topic}</DialogTitle>
+          <DialogDescription>
+            Here is your custom-generated exam based on your instructions.
+          </DialogDescription>
+        </DialogHeader>
+        {isGenerating && (
+          <div className="space-y-4">
+            <Skeleton className="h-20" />
+            <Skeleton className="h-20" />
+          </div>
+        )}
+        {error && <p className="text-destructive">{error}</p>}
+        {questions.length > 0 && (
+          <ScrollArea className="h-96">
+            <div className="space-y-6">
+              {questions.map((q, index) => (
+                <div key={index}>
+                  <p className="font-semibold">
+                    {index + 1}. {q.text}
+                  </p>
+                  <ul className="list-disc pl-5 mt-2 space-y-1">
+                    {q.incorrectAnswers.concat(q.correctAnswer).sort().map((ans, i) => (
+                      <li key={i}>{ans}</li>
+                    ))}
+                  </ul>
+                  <p className="text-sm text-primary mt-2">Correct Answer: {q.correctAnswer}</p>
+                </div>
+              ))}
+            </div>
+          </ScrollArea>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+
 export function ExplanationView({
   topic,
   initialExplanation,
@@ -273,6 +336,12 @@ export function ExplanationView({
   const [difficulty, setDifficulty] = useState(5);
   const [explanation, setExplanation] = useState(initialExplanation);
   const [isPending, startTransition] = useTransition();
+
+  const [examDescription, setExamDescription] = useState('');
+  const [examQuestions, setExamQuestions] = useState<ExamQuestion[]>([]);
+  const [isGeneratingExam, setIsGeneratingExam] = useState(false);
+  const [examError, setExamError] = useState<string | null>(null);
+
 
   useEffect(() => {
     setExplanation(initialExplanation);
@@ -298,6 +367,28 @@ export function ExplanationView({
   const handleSliderChange = (value: number[]) => {
     setDifficulty(value[0]);
     debouncedUpdate(value[0]);
+  };
+  
+  const handleGenerateExam = async () => {
+    if (!examDescription) return;
+    setIsGeneratingExam(true);
+    setExamError(null);
+    setExamQuestions([]);
+    try {
+      const result = await generatePracticeExamAction({
+        topic,
+        description: examDescription,
+      });
+      if (result.questions.length === 0) {
+        setExamError('Failed to generate exam. The AI could not create questions based on your request. Please try again with a different description.');
+      } else {
+        setExamQuestions(result.questions);
+      }
+    } catch (e) {
+      setExamError('Failed to generate exam. Please try again.');
+      console.error(e);
+    }
+    setIsGeneratingExam(false);
   };
 
   return (
@@ -382,9 +473,17 @@ export function ExplanationView({
           <Textarea
             placeholder="e.g., 'Create a 10-question multiple-choice quiz on the Krebs cycle, focusing on the enzymes involved. Include 2 challenging questions.'"
             rows={4}
-            disabled
+            value={examDescription}
+            onChange={(e) => setExamDescription(e.target.value)}
           />
-          <Button disabled>Generate Exam (Coming Soon)</Button>
+          <PracticeExamDialog
+            topic={topic}
+            description={examDescription}
+            isGenerating={isGeneratingExam}
+            onGenerate={handleGenerateExam}
+            questions={examQuestions}
+            error={examError}
+          />
         </CardContent>
       </Card>
     </div>

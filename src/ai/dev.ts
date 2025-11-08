@@ -6,3 +6,4 @@ import '@/ai/flows/ai-powered-explanations.ts';
 import '@/ai/flows/generate-flashcards.ts';
 import '@/ai/flows/generate-quiz.ts';
 import '@/ai/flows/generate-faqs.ts';
+import '@/ai/flows/generate-practice-exam.ts';
