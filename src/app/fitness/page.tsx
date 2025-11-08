@@ -22,17 +22,17 @@ function WorkoutScheduler() {
     const [workout, setWorkout] = useState<GeneratedWorkout | null>(null);
     const [isPending, startTransition] = useTransition();
     const [date, setDate] = useState<Date | undefined>(new Date());
-    const { user } = useUser();
+    const { user, isUserLoading } = useUser();
     const firestore = useFirestore();
     const { toast } = useToast();
 
     const workoutsQuery = useMemoFirebase(() => {
-        if (!user) return null;
+        if (!user || !firestore) return null;
         return collection(firestore, 'users', user.uid, 'workouts');
     }, [firestore, user]);
 
     const availabilityQuery = useMemoFirebase(() => {
-        if (!user) return null;
+        if (!user || !firestore) return null;
         return collection(firestore, 'users', user.uid, 'availability');
     }, [firestore, user]);
 
@@ -77,7 +77,12 @@ function WorkoutScheduler() {
             userId: user.uid,
             workoutName: workout.workoutName,
             date: format(date, 'yyyy-MM-dd'),
-            exercises: workout.exercises,
+            exercises: workout.exercises.map(ex => ({
+                exerciseName: ex.exerciseName,
+                sets: ex.sets,
+                reps: ex.reps,
+                instructions: ex.instructions,
+            })),
             completed: false,
         });
         toast({
@@ -112,14 +117,12 @@ function WorkoutScheduler() {
                     });
                 }
             } else {
-                // Since availabilityId is based on userId and date, we can construct it client-side
-                // to make the document ID predictable. This helps in avoiding duplicates.
                 const docId = `${user.uid}_${dateString}`;
-                setDocumentNonBlocking(doc(availabilityQuery, docId), {
+                setDocumentNonBlocking(doc(availabilityQuery.firestore, availabilityQuery.path, docId), {
                     userId: user.uid,
                     date: dateString,
                     status: status,
-                }, { merge: false }); // Use merge:false to create new doc
+                });
                 toast({
                     title: 'Availability Set',
                     description: `You've marked ${format(date, 'PPP')} as ${status}.`,
@@ -186,7 +189,7 @@ function WorkoutScheduler() {
                             </div>
                              <div className="mt-6 space-y-4">
                                 <p className="text-sm text-center text-muted-foreground">Select a date on the calendar to schedule this workout.</p>
-                                <Button onClick={handleAddToSchedule} disabled={!user || !date} className="w-full">
+                                <Button onClick={handleAddToSchedule} disabled={!user || !date || isUserLoading} className="w-full">
                                     <CalendarIcon className="mr-2" />
                                     Add to My Schedule
                                 </Button>
@@ -212,10 +215,10 @@ function WorkoutScheduler() {
                         }}
                     />
                      <div className="flex gap-4">
-                        <Button variant="outline" onClick={() => setAvailability('free')} disabled={!date || !user}>
+                        <Button variant="outline" onClick={() => setAvailability('free')} disabled={!date || !user || isUserLoading}>
                            <CheckCircle className="text-green-600 mr-2" /> Mark as Free
                         </Button>
-                        <Button variant="outline" onClick={() => setAvailability('busy')} disabled={!date || !user}>
+                        <Button variant="outline" onClick={() => setAvailability('busy')} disabled={!date || !user || isUserLoading}>
                             <XCircle className="text-red-600 mr-2" /> Mark as Busy
                         </Button>
                     </div>
