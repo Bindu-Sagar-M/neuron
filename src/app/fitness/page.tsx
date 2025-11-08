@@ -4,10 +4,10 @@ import { useState, useTransition, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Calendar as CalendarIcon, Dumbbell, UtensilsCrossed, CheckCircle, XCircle, Heart, Sparkles, HelpCircle, Trophy } from "lucide-react";
+import { Calendar as CalendarIcon, Dumbbell, UtensilsCrossed, CheckCircle, XCircle, Heart, Sparkles, HelpCircle, Trophy, Flag, Mountain } from "lucide-react";
 import { generateWorkout, type GeneratedWorkout } from '@/ai/flows/generate-workout';
 import { generateDietPlan, type GeneratedDietPlan } from '@/ai/flows/generate-diet-plan';
-import { generateYogaPoses, type GeneratedYogaPose } from '@/ai/flows/generate-yoga-poses';
+import { generateYogaPoses, type GeneratedYogaPose } from '@/ai*flows/generate-yoga-poses';
 import { generateHomeWorkout, type GeneratedHomeWorkout } from '@/ai/flows/generate-home-workout';
 import { answerHealthQuestion, type AnswerHealthQuestionOutput } from '@/ai/flows/answer-health-question';
 import { findCompetitions, type Competition } from '@/ai/flows/find-competitions';
@@ -15,13 +15,55 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, serverTimestamp, doc, where, query, getDocs } from 'firebase/firestore';
 import { Calendar } from '@/components/ui/calendar';
-import { format } from 'date-fns';
+import { format, isToday } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import type { WithId, Workout, Availability } from '@/lib/types';
 import { addDocumentNonBlocking, setDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Input } from '@/components/ui/input';
 import Link from 'next/link';
+import { Progress } from '@/components/ui/progress';
 
+function FitnessJourney({ workouts }: { workouts: WithId<Workout>[] }) {
+    const completedWorkouts = useMemo(() => workouts.filter(w => w.completed).length, [workouts]);
+    const workoutsPerLevel = 5;
+    const level = Math.floor(completedWorkouts / workoutsPerLevel) + 1;
+    const progressInLevel = (completedWorkouts % workoutsPerLevel) / workoutsPerLevel * 100;
+  
+    return (
+      <Card className="w-full">
+        <CardHeader>
+          <CardTitle className="font-headline text-3xl text-center flex items-center justify-center gap-2">
+            <Mountain className="w-8 h-8 text-accent" />
+            Your Fitness Journey
+          </CardTitle>
+          <CardDescription className="text-center">
+            Complete workouts to advance on your path and level up!
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4 text-center">
+            <div className="flex justify-between items-center text-lg font-bold">
+                <span className="text-primary">Level {level}</span>
+                <span className="text-muted-foreground">{completedWorkouts} Workouts Completed</span>
+            </div>
+            <div className="relative h-10">
+                <div className="absolute top-1/2 left-0 right-0 h-2 bg-muted rounded-full -translate-y-1/2" />
+                <div 
+                    className="absolute top-1/2 left-0 h-2 bg-primary rounded-full -translate-y-1/2" 
+                    style={{ width: `${progressInLevel}%` }}
+                />
+                <Dumbbell 
+                    className="absolute top-1/2 w-8 h-8 bg-background p-1 border-2 border-primary rounded-full text-primary transition-all duration-500 -translate-y-1/2" 
+                    style={{ left: `calc(${progressInLevel}% - 1rem)`}}
+                />
+                 <Flag className="absolute top-1/2 right-0 w-6 h-6 text-green-600 -translate-y-1/2" />
+            </div>
+             <p className="text-sm text-muted-foreground mt-2">
+                Complete {workoutsPerLevel - (completedWorkouts % workoutsPerLevel)} more workout(s) to reach Level {level + 1}.
+            </p>
+        </CardContent>
+      </Card>
+    );
+  }
 
 function WorkoutScheduler() {
     const [goal, setGoal] = useState('');
@@ -44,6 +86,12 @@ function WorkoutScheduler() {
 
     const { data: scheduledWorkouts } = useCollection<Workout>(workoutsQuery);
     const { data: availabilityData } = useCollection<Availability>(availabilityQuery);
+
+    const todaysWorkouts = useMemo(() => {
+        if (!scheduledWorkouts) return [];
+        const todayStr = format(new Date(), 'yyyy-MM-dd');
+        return scheduledWorkouts.filter(w => w.date === todayStr);
+    }, [scheduledWorkouts]);
 
     const scheduledDays = useMemo(() => {
         return scheduledWorkouts?.map(w => new Date(w.date + 'T00:00:00')) || [];
@@ -96,6 +144,16 @@ function WorkoutScheduler() {
             description: `${workout.workoutName} has been added to your schedule for ${format(date, 'PPP')}.`,
         });
         setWorkout(null);
+    };
+    
+    const handleToggleComplete = (workout: WithId<Workout>) => {
+        if (!user || !firestore) return;
+        const workoutRef = doc(firestore, 'users', user.uid, 'workouts', workout.id);
+        updateDocumentNonBlocking(workoutRef, { completed: !workout.completed });
+        toast({
+            title: `Workout ${workout.completed ? 'Marked Incomplete' : 'Completed!'}`,
+            description: `Great job on ${workout.workoutName}!`,
+        });
     };
     
     const setAvailability = async (status: 'free' | 'busy') => {
@@ -162,6 +220,7 @@ function WorkoutScheduler() {
             </CardHeader>
             <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-4">
+                    {user && scheduledWorkouts && <FitnessJourney workouts={scheduledWorkouts} />}
                     <Textarea
                         placeholder="e.g., 'A 30-minute full-body workout for beginners at home, no equipment needed.' or 'A one-hour gym session focused on leg strength.'"
                         value={goal}
@@ -216,29 +275,12 @@ function WorkoutScheduler() {
                             free: freeDays,
                             busy: busyDays
                         }}
-                        modifiersStyles={{
-                          selected: {
-                            backgroundColor: 'hsl(var(--primary))',
-                            color: 'hsl(var(--primary-foreground))',
-                            borderRadius: '0.375rem',
-                          },
-                          today: {
-                            color: 'hsl(var(--primary))',
-                            fontWeight: 'bold',
-                          },
-                          scheduled: { 
-                            backgroundColor: 'hsl(var(--accent))',
-                            color: 'hsl(var(--accent-foreground))',
-                          },
-                          free: {
-                            backgroundColor: 'hsl(120 70% 90%)',
-                            color: 'hsl(120 100% 20%)',
-                          },
-                          busy: {
-                            backgroundColor: 'hsl(0 70% 90%)',
-                            color: 'hsl(0 100% 20%)',
-                            textDecoration: 'line-through'
-                          }
+                        modifiersClassNames={{
+                            today: 'bg-primary/20 rounded-full',
+                            selected: 'bg-primary text-primary-foreground rounded-full',
+                            scheduled: 'bg-accent/20 rounded-full',
+                            free: 'bg-green-500/20 rounded-full',
+                            busy: 'bg-red-500/20 rounded-full line-through',
                         }}
                     />
                      <div className="flex gap-4">
@@ -250,10 +292,34 @@ function WorkoutScheduler() {
                         </Button>
                     </div>
                     <div className='flex flex-col gap-2 text-sm text-muted-foreground'>
-                        <div className='flex items-center gap-2'><span className='w-4 h-4 rounded-full' style={{backgroundColor: 'hsl(var(--accent))'}}></span>Scheduled Workout</div>
-                        <div className='flex items-center gap-2'><span className='w-4 h-4 rounded-full' style={{backgroundColor: 'hsl(120 70% 90%)'}}></span>Free Day</div>
-                        <div className='flex items-center gap-2'><span className='w-4 h-4 rounded-full' style={{backgroundColor: 'hsl(0 70% 90%)'}}></span>Busy Day</div>
+                        <div className='flex items-center gap-2'><span className='w-4 h-4 rounded-full bg-accent/20'></span>Scheduled Workout</div>
+                        <div className='flex items-center gap-2'><span className='w-4 h-4 rounded-full bg-green-500/20'></span>Free Day</div>
+                        <div className='flex items-center gap-2'><span className='w-4 h-4 rounded-full bg-red-500/20'></span>Busy Day</div>
                     </div>
+                     {todaysWorkouts.length > 0 && (
+                        <div className="w-full pt-4 mt-4 border-t">
+                            <h3 className="text-xl font-bold font-headline text-center mb-2">Today's Workouts</h3>
+                            <div className="space-y-2">
+                                {todaysWorkouts.map(w => (
+                                    <Card key={w.id} className="p-3 flex justify-between items-center">
+                                        <div>
+                                            <p className="font-semibold">{w.workoutName}</p>
+                                            <p className={`text-sm ${w.completed ? 'text-green-600' : 'text-muted-foreground'}`}>
+                                                {w.completed ? 'Completed!' : 'Pending'}
+                                            </p>
+                                        </div>
+                                        <Button
+                                            variant={w.completed ? 'outline' : 'default'}
+                                            size="sm"
+                                            onClick={() => handleToggleComplete(w)}
+                                        >
+                                            {w.completed ? <XCircle /> : <CheckCircle />}
+                                        </Button>
+                                    </Card>
+                                ))}
+                            </div>
+                        </div>
+                    )}
                 </div>
             </CardContent>
         </Card>
@@ -625,3 +691,5 @@ export default function FitnessPage() {
     </>
   );
 }
+
+    
