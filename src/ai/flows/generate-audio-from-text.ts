@@ -13,7 +13,7 @@ import wav from 'wav';
 
 const GenerateAudioFromTextInputSchema = z.object({
   textToSpeak: z.string().describe('The text to be converted to speech.'),
-  voice: z.enum(['Algenib', 'Achernar', 'Enif', 'Fomalhaut', 'Regor', 'Sirius']).default('Algenib').describe('The voice to use for the speech.'),
+  voice: z.enum(['algenib', 'achernar', 'schedar', 'rasalgethi', 'gacrux', 'zephyr']).default('algenib').describe('The voice to use for the speech.'),
 });
 export type GenerateAudioFromTextInput = z.infer<
   typeof GenerateAudioFromTextInputSchema

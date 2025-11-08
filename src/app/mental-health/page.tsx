@@ -218,7 +218,7 @@ function MusicSuggestions() {
         try {
             const audioResult = await generateAudioFromText({
                 textToSpeak: `Here is a suggestion for ${theme} music. Title: ${suggestion.title}. Genre: ${suggestion.artistOrGenre}. It is recommended because: ${suggestion.reason}`,
-                voice: 'Enif'
+                voice: 'algenib'
             });
             setAudioUrl(audioResult.audioUrl);
         } catch (error) {
