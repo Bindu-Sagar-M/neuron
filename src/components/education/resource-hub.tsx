@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState, useTransition, useEffect } from 'react';
 import { BookOpen, Clapperboard, Newspaper, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -20,8 +21,13 @@ function AiExplainer({ topic }: { topic: string }) {
   const [explanation, setExplanation] = useState('');
   const [isPending, startTransition] = useTransition();
 
+  useEffect(() => {
+    handleGetExplanation();
+  }, [topic]);
+
   const handleGetExplanation = () => {
     startTransition(async () => {
+      setExplanation('');
       const result = await getExplanationAction({
         topic,
         difficultyLevel: 3, // Start with a simpler explanation
@@ -35,12 +41,8 @@ function AiExplainer({ topic }: { topic: string }) {
   return (
     <div className="space-y-4">
       <CardDescription>
-        Need a different perspective? Let our AI break it down for you step-by-step.
+        Need a different perspective? Here our AI breaks it down for you step-by-step.
       </CardDescription>
-      <Button onClick={handleGetExplanation} disabled={isPending}>
-        <Sparkles className="mr-2" />
-        {isPending ? 'Generating...' : 'Explain it to me step-by-step'}
-      </Button>
       {isPending && (
         <div className="space-y-4 mt-4">
           <Skeleton className="h-5 w-full" />
@@ -63,6 +65,10 @@ function VideosTab({ topic }: { topic: string }) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    handleFind();
+  }, [topic]);
+
   const handleFind = () => {
     startTransition(async () => {
       setError(null);
@@ -82,12 +88,11 @@ function VideosTab({ topic }: { topic: string }) {
       <CardDescription>
         Watch videos to learn more about the topic.
       </CardDescription>
-      <Button onClick={handleFind} disabled={isPending}>
-        <Clapperboard className="mr-2" />
-        {isPending ? 'Finding Videos...' : 'Find Videos'}
-      </Button>
       {isPending && <div className="grid grid-cols-1 md:grid-cols-2 gap-4"><Skeleton className="h-40" /><Skeleton className="h-40" /></div>}
       {error && <p className="text-destructive">{error}</p>}
+      {!isPending && videos.length === 0 && !error && (
+        <p className="text-muted-foreground">No videos found for this topic.</p>
+      )}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {videos.map((video, index) => (
             <Card key={index}>
@@ -114,6 +119,10 @@ function ArticlesTab({ topic }: { topic: string }) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    handleFind();
+  }, [topic]);
+
   const handleFind = () => {
     startTransition(async () => {
       setError(null);
@@ -133,12 +142,11 @@ function ArticlesTab({ topic }: { topic: string }) {
       <CardDescription>
         Read articles to get in-depth knowledge.
       </CardDescription>
-      <Button onClick={handleFind} disabled={isPending}>
-        <Newspaper className="mr-2" />
-        {isPending ? 'Finding Articles...' : 'Find Articles'}
-      </Button>
       {isPending && <div className="grid grid-cols-1 md:grid-cols-2 gap-4"><Skeleton className="h-40" /><Skeleton className="h-40" /></div>}
       {error && <p className="text-destructive">{error}</p>}
+      {!isPending && articles.length === 0 && !error && (
+          <p className="text-muted-foreground">No articles found for this topic.</p>
+      )}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {articles.map((article, index) => (
             <Card key={index}>
@@ -165,6 +173,10 @@ function ExamplesTab({ topic }: { topic: string }) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    handleFind();
+  }, [topic]);
+
   const handleFind = () => {
     startTransition(async () => {
         setError(null);
@@ -184,12 +196,11 @@ function ExamplesTab({ topic }: { topic: string }) {
       <CardDescription>
         Explore practical examples to understand the topic better.
       </CardDescription>
-      <Button onClick={handleFind} disabled={isPending}>
-        <BookOpen className="mr-2" />
-        {isPending ? 'Finding Examples...' : 'Find Examples'}
-      </Button>
       {isPending && <div className="space-y-4 mt-4"><Skeleton className="h-20" /><Skeleton className="h-20" /></div>}
       {error && <p className="text-destructive">{error}</p>}
+      {!isPending && examples.length === 0 && !error && (
+        <p className="text-muted-foreground">No examples found for this topic.</p>
+      )}
       <div className="space-y-4">
         {examples.map((example, index) => (
           <Card key={index}>
@@ -208,6 +219,8 @@ function ExamplesTab({ topic }: { topic: string }) {
 }
 
 export function ResourceHub({ topic }: ResourceHubProps) {
+  const [activeTab, setActiveTab] = useState("ai-explainer");
+
   return (
     <Card>
       <CardHeader>
@@ -217,7 +230,7 @@ export function ResourceHub({ topic }: ResourceHubProps) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Tabs defaultValue="ai-explainer">
+        <Tabs defaultValue="ai-explainer" onValueChange={setActiveTab}>
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="ai-explainer">
               <Sparkles className="mr-2" /> AI Explainer
@@ -233,16 +246,16 @@ export function ResourceHub({ topic }: ResourceHubProps) {
             </TabsTrigger>
           </TabsList>
           <TabsContent value="ai-explainer" className="py-4">
-            <AiExplainer topic={topic} />
+            {activeTab === 'ai-explainer' && <AiExplainer topic={topic} />}
           </TabsContent>
           <TabsContent value="videos" className="py-4">
-            <VideosTab topic={topic} />
+            {activeTab === 'videos' && <VideosTab topic={topic} />}
           </TabsContent>
           <TabsContent value="articles" className="py-4">
-            <ArticlesTab topic={topic} />
+            {activeTab === 'articles' && <ArticlesTab topic={topic} />}
           </TabsContent>
            <TabsContent value="examples" className="py-4">
-            <ExamplesTab topic={topic} />
+            {activeTab === 'examples' && <ExamplesTab topic={topic} />}
           </TabsContent>
         </Tabs>
       </CardContent>
