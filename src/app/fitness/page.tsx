@@ -4,12 +4,13 @@ import { useState, useTransition, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Calendar as CalendarIcon, Dumbbell, UtensilsCrossed, CheckCircle, XCircle, Heart, Sparkles, HelpCircle } from "lucide-react";
+import { Calendar as CalendarIcon, Dumbbell, UtensilsCrossed, CheckCircle, XCircle, Heart, Sparkles, HelpCircle, Trophy } from "lucide-react";
 import { generateWorkout, type GeneratedWorkout } from '@/ai/flows/generate-workout';
 import { generateDietPlan, type GeneratedDietPlan } from '@/ai/flows/generate-diet-plan';
 import { generateYogaPoses, type GeneratedYogaPose } from '@/ai/flows/generate-yoga-poses';
 import { generateHomeWorkout, type GeneratedHomeWorkout } from '@/ai/flows/generate-home-workout';
 import { answerHealthQuestion, type AnswerHealthQuestionOutput } from '@/ai/flows/answer-health-question';
+import { findCompetitions, type Competition } from '@/ai/flows/find-competitions';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, serverTimestamp, doc, where, query, getDocs } from 'firebase/firestore';
@@ -19,6 +20,7 @@ import { useToast } from '@/hooks/use-toast';
 import type { WithId, Workout, Availability } from '@/lib/types';
 import { addDocumentNonBlocking, setDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Input } from '@/components/ui/input';
+import Link from 'next/link';
 
 
 function WorkoutScheduler() {
@@ -485,6 +487,81 @@ function HealthQnA() {
     );
 }
 
+function BodyArena() {
+    const [query, setQuery] = useState('');
+    const [competitions, setCompetitions] = useState<Competition[]>([]);
+    const [isPending, startTransition] = useTransition();
+  
+    const handleFindCompetitions = () => {
+      if (!query) return;
+      startTransition(async () => {
+        setCompetitions([]);
+        const result = await findCompetitions({ query });
+        setCompetitions(result.competitions);
+      });
+    };
+  
+    return (
+      <Card className="w-full">
+        <CardHeader>
+          <div className="flex justify-center mb-4">
+            <Trophy className="w-16 h-16 text-accent" />
+          </div>
+          <CardTitle className="font-headline text-3xl text-center">
+            Body Arena
+          </CardTitle>
+          <CardDescription className="text-center">
+            Find bodybuilding and lifting competitions. Search by location,
+            federation, or name.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex gap-4">
+            <Input
+              placeholder="e.g., 'Powerlifting meets in California' or 'IFBB Pro shows'"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <Button onClick={handleFindCompetitions} disabled={isPending || !query}>
+              {isPending ? 'Searching...' : 'Find Competitions'}
+            </Button>
+          </div>
+  
+          {isPending && (
+            <div className="space-y-4 pt-4">
+              <Skeleton className="h-24 w-full" />
+              <Skeleton className="h-24 w-full" />
+            </div>
+          )}
+  
+          {competitions.length > 0 && (
+            <div className="pt-6 space-y-4">
+              {competitions.map((comp, index) => (
+                <Card key={index} className="p-4 bg-background/50">
+                  <CardTitle className="text-xl font-bold">{comp.name}</CardTitle>
+                  <CardDescription>
+                    {comp.date} | {comp.location}
+                  </CardDescription>
+                  <div className="mt-4 space-y-2 text-sm">
+                    <p>{comp.description}</p>
+                    {comp.prizePool && <p><strong>Prize Pool:</strong> {comp.prizePool}</p>}
+                    <p><strong>Rules/Categories:</strong> {comp.rulesSummary}</p>
+                  </div>
+                  <div className="mt-4">
+                    <Button asChild variant="link" className="p-0 h-auto">
+                        <Link href={comp.url} target="_blank" rel="noopener noreferrer">
+                            More Info & Registration
+                        </Link>
+                    </Button>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    );
+  }
 
 export default function FitnessPage() {
   return (
@@ -501,6 +578,7 @@ export default function FitnessPage() {
         <YogaAndHomeWorkout />
         <DietPlanner />
         <HealthQnA />
+        <BodyArena />
       </div>
     </div>
   );

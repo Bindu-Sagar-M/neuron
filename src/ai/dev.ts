@@ -1,3 +1,5 @@
+'use server';
+
 import { config } from 'dotenv';
 config();
 
@@ -17,3 +19,4 @@ import '@/ai/flows/generate-diet-plan.ts';
 import '@/ai/flows/generate-yoga-poses.ts';
 import '@/ai/flows/generate-home-workout.ts';
 import '@/ai/flows/answer-health-question.ts';
+import '@/ai/flows/find-competitions.ts';
