@@ -1,0 +1,176 @@
+/**
+ * @file Firestore Security Rules for IntelliWell Platform
+ * @description This ruleset enforces a strict user-ownership model for all data.
+ *
+ * Data Structure:
+ * All data is nested under /users/{userId}, ensuring that each user has exclusive access to their own data.
+ * Education topics, flashcards, quizzes, questions, practice exams, and gamified learning data are further organized under user-owned paths to enforce data isolation.
+ *
+ * Key Security Decisions:
+ * - Users can only access their own data.
+ * - Listing other user's data is disallowed.
+ * - The ruleset prioritizes secure authorization by strictly validating user ownership based on path.
+ *
+ * Denormalization for Authorization:
+ * - Path-based ownership is used throughout to avoid the need for costly `get()` calls in security rules.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Checks if the request is made by the authenticated user with the matching userId.
+     * @param {string} userId The user ID to compare against the request's authentication UID.
+     * @return {bool} True if the user is signed in and the UID matches the userId, false otherwise.
+     * @example isOwner("someUserId")
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * @description Checks if the user is signed in.
+     * @return {bool} True if the user is signed in, false otherwise.
+     * @example isSignedIn()
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the user is signed in and the UID matches the userId, and the resource exists.
+     * @param {string} userId The user ID to compare against the request's authentication UID.
+     * @return {bool} True if the user is signed in, the UID matches the userId, and the resource exists, false otherwise.
+     * @example isExistingOwner("someUserId")
+     */
+    function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description Rule for /users/{userId} documents.
+     * @path /users/{userId}
+     * @allow (create) User with ID 'user123' creates their profile: request.auth.uid == 'user123'
+     * @deny (create) User with ID 'user123' tries to create profile for 'user456': request.auth.uid == 'user123', userId == 'user456'
+     * @allow (get) User with ID 'user123' reads their own profile: request.auth.uid == 'user123', userId == 'user123'
+     * @deny (get) User with ID 'user123' tries to read profile of 'user456': request.auth.uid == 'user123', userId == 'user456'
+     * @principle Enforces document ownership for writes, restricts access to a user's own data tree.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false; // Listing users is not permitted
+
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id; // Immutable id
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Rule for /users/{userId}/educationTopics/{educationTopicId} documents.
+     * @path /users/{userId}/educationTopics/{educationTopicId}
+     * @allow (create) User with ID 'user123' creates an education topic under their ID.
+     * @deny (create) User with ID 'user123' tries to create an education topic under 'user456' ID.
+     * @allow (get) User with ID 'user123' reads an education topic under their ID.
+     * @deny (get) User with ID 'user123' tries to read an education topic under 'user456' ID.
+     * @principle Enforces document ownership, restricts access to a user's own data, validates relational integrity.
+     */
+    match /users/{userId}/educationTopics/{educationTopicId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId; // Immutable userId
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Rule for /users/{userId}/educationTopics/{topicId}/flashcards/{flashcardId} documents.
+     * @path /users/{userId}/educationTopics/{topicId}/flashcards/{flashcardId}
+     * @allow (create) User with ID 'user123' creates a flashcard under their topic.
+     * @deny (create) User with ID 'user123' tries to create a flashcard under 'user456' topic.
+     * @allow (get) User with ID 'user123' reads a flashcard under their topic.
+     * @deny (get) User with ID 'user123' tries to read a flashcard under 'user456' topic.
+     * @principle Enforces document ownership, restricts access to a user's own data, validates relational integrity.
+     */
+    match /users/{userId}/educationTopics/{topicId}/flashcards/{flashcardId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Rule for /users/{userId}/educationTopics/{topicId}/quizzes/{quizId} documents.
+     * @path /users/{userId}/educationTopics/{topicId}/quizzes/{quizId}
+     * @allow (create) User with ID 'user123' creates a quiz under their topic.
+     * @deny (create) User with ID 'user123' tries to create a quiz under 'user456' topic.
+     * @allow (get) User with ID 'user123' reads a quiz under their topic.
+     * @deny (get) User with ID 'user123' tries to read a quiz under 'user456' topic.
+     * @principle Enforces document ownership, restricts access to a user's own data, validates relational integrity.
+     */
+    match /users/{userId}/educationTopics/{topicId}/quizzes/{quizId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Rule for /users/{userId}/educationTopics/{topicId}/quizzes/{quizId}/questions/{questionId} documents.
+     * @path /users/{userId}/educationTopics/{topicId}/quizzes/{quizId}/questions/{questionId}
+     * @allow (create) User with ID 'user123' creates a question under their quiz.
+     * @deny (create) User with ID 'user123' tries to create a question under 'user456' quiz.
+     * @allow (get) User with ID 'user123' reads a question under their quiz.
+     * @deny (get) User with ID 'user123' tries to read a question under 'user456' quiz.
+     * @principle Enforces document ownership, restricts access to a user's own data, validates relational integrity.
+     */
+    match /users/{userId}/educationTopics/{topicId}/quizzes/{quizId}/questions/{questionId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Rule for /users/{userId}/practiceExams/{practiceExamId} documents.
+     * @path /users/{userId}/practiceExams/{practiceExamId}
+     * @allow (create) User with ID 'user123' creates a practice exam under their ID.
+     * @deny (create) User with ID 'user123' tries to create a practice exam under 'user456' ID.
+     * @allow (get) User with ID 'user123' reads a practice exam under their ID.
+     * @deny (get) User with ID 'user123' tries to read a practice exam under 'user456' ID.
+     * @principle Enforces document ownership, restricts access to a user's own data, validates relational integrity.
+     */
+    match /users/{userId}/practiceExams/{practiceExamId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId; // Immutable userId
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Rule for /users/{userId}/gamifiedLearning/{gamifiedLearningId} documents.
+     * @path /users/{userId}/gamifiedLearning/{gamifiedLearningId}
+     * @allow (create) User with ID 'user123' creates a gamified learning record under their ID.
+     * @deny (create) User with ID 'user123' tries to create a gamified learning record under 'user456' ID.
+     * @allow (get) User with ID 'user123' reads a gamified learning record under their ID.
+     * @deny (get) User with ID 'user123' tries to read a gamified learning record under 'user456' ID.
+     * @principle Enforces document ownership, restricts access to a user's own data, validates relational integrity.
+     */
+    match /users/{userId}/gamifiedLearning/{gamifiedLearningId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId; // Immutable userId
+      allow delete: if isExistingOwner(userId);
+    }
+  }
+}
