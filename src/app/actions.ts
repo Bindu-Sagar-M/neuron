@@ -16,15 +16,17 @@ export async function searchTopicAction(formData: FormData) {
 
   if (userId) {
     try {
-        const { firestore } = initializeFirebase();
-        const educationTopicsRef = collection(firestore, 'users', userId, 'educationTopics');
-        await addDoc(educationTopicsRef, {
-            userId: userId,
-            subject: subject,
-            topicName: topic,
-            difficultyLevel: 5, // default
-            searchDate: serverTimestamp()
-        });
+        const firestore = getFirestore(initializeFirebase());
+        if (firestore && userId) {
+            const educationTopicsRef = collection(firestore, 'users', userId, 'educationTopics');
+            await addDoc(educationTopicsRef, {
+                userId: userId,
+                subject: subject,
+                topicName: topic,
+                difficultyLevel: 5, // default
+                searchDate: serverTimestamp()
+            });
+        }
     } catch (error) {
         console.error("Failed to save topic history:", error);
     }
@@ -77,3 +79,4 @@ function initializeFirebase() {
   }
   return getApp();
 }
+
