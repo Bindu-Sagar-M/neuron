@@ -129,10 +129,6 @@ function WorkoutScheduler() {
                     date: dateString,
                     status: status,
                 };
-                // Ensure id field is set if your schema/types require it. 
-                // Firestore generates the ID, but your local type might want it.
-                // Let's assume non-blocking call handles it or you adjust the type.
-                // For example: setDocumentNonBlocking(doc(availabilityQuery.firestore, availabilityQuery.path, docId), { ...newAvailability, id: docId });
                 setDocumentNonBlocking(doc(availabilityQuery.firestore, availabilityQuery.path, docId), newAvailability, { merge: true });
 
                 toast({
@@ -246,10 +242,10 @@ function WorkoutScheduler() {
                         }}
                     />
                      <div className="flex gap-4">
-                        <Button variant="outline" onClick={() => setAvailability('free')} disabled={!date || !user || isUserLoading}>
+                        <Button variant="outline" onClick={() => setAvailability('free')} disabled={!date || isUserLoading || !user}>
                            <CheckCircle className="text-green-600 mr-2" /> Mark as Free
                         </Button>
-                        <Button variant="outline" onClick={() => setAvailability('busy')} disabled={!date || !user || isUserLoading}>
+                        <Button variant="outline" onClick={() => setAvailability('busy')} disabled={!date || isUserLoading || !user}>
                             <XCircle className="text-red-600 mr-2" /> Mark as Busy
                         </Button>
                     </div>
@@ -564,40 +560,56 @@ function BodyArena() {
   }
 
 const navLinks = [
-    { name: 'Scheduler', href: '#scheduler' },
-    { name: 'Yoga & Home', href: '#yoga-home' },
-    { name: 'Diet Planner', href: '#diet-planner' },
-    { name: 'Health Q&A', href: '#health-qna' },
-    { name: 'Body Arena', href: '#body-arena' },
+    { name: 'Scheduler', id: 'scheduler' },
+    { name: 'Yoga & Home', id: 'yoga-home' },
+    { name: 'Diet Planner', id: 'diet-planner' },
+    { name: 'Health Q&A', id: 'health-qna' },
+    { name: 'Body Arena', id: 'body-arena' },
   ];
   
-function FitnessNav() {
-return (
-    <nav className="sticky top-[65px] z-40 bg-background/80 backdrop-blur-md border-b">
-    <div className="container mx-auto flex justify-center items-center p-2">
-        <div className="flex space-x-4">
-        {navLinks.map((link) => (
-            <Button key={link.name} variant="ghost" asChild>
-            <Link href={link.href} onClick={(e) => {
-                e.preventDefault();
-                document.querySelector(link.href)?.scrollIntoView({
-                    behavior: 'smooth'
-                });
-            }}>
-                {link.name}
-            </Link>
-            </Button>
-        ))}
-        </div>
-    </div>
-    </nav>
-);
+function FitnessNav({ activeSection, setActiveSection }: { activeSection: string, setActiveSection: (id: string) => void }) {
+    return (
+        <nav className="sticky top-[65px] z-40 bg-background/80 backdrop-blur-md border-b">
+            <div className="container mx-auto flex justify-center items-center p-2">
+                <div className="flex space-x-4">
+                    {navLinks.map((link) => (
+                        <Button 
+                            key={link.name} 
+                            variant={activeSection === link.id ? 'secondary' : 'ghost'} 
+                            onClick={() => setActiveSection(link.id)}
+                        >
+                            {link.name}
+                        </Button>
+                    ))}
+                </div>
+            </div>
+        </nav>
+    );
 }
 
 export default function FitnessPage() {
+  const [activeSection, setActiveSection] = useState('scheduler');
+
+  const renderSection = () => {
+    switch (activeSection) {
+        case 'scheduler':
+            return <WorkoutScheduler />;
+        case 'yoga-home':
+            return <YogaAndHomeWorkout />;
+        case 'diet-planner':
+            return <DietPlanner />;
+        case 'health-qna':
+            return <HealthQnA />;
+        case 'body-arena':
+            return <BodyArena />;
+        default:
+            return <WorkoutScheduler />;
+    }
+  }
+
   return (
     <>
-    <FitnessNav />
+    <FitnessNav activeSection={activeSection} setActiveSection={setActiveSection} />
     <div className="container mx-auto py-8 px-4 flex-1">
        <header className="text-center mb-12">
         <h1 className="text-4xl md:text-5xl font-bold font-headline text-primary">Your Fitness Path</h1>
@@ -607,21 +619,7 @@ export default function FitnessPage() {
       </header>
 
       <div className="flex flex-col gap-8 max-w-7xl mx-auto">
-        <section id="scheduler">
-            <WorkoutScheduler />
-        </section>
-        <section id="yoga-home">
-            <YogaAndHomeWorkout />
-        </section>
-        <section id="diet-planner">
-            <DietPlanner />
-        </section>
-        <section id="health-qna">
-            <HealthQnA />
-        </section>
-        <section id="body-arena">
-            <BodyArena />
-        </section>
+        {renderSection()}
       </div>
     </div>
     </>
