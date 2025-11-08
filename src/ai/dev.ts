@@ -12,3 +12,5 @@ import '@/ai/flows/find-articles.ts';
 import '@/ai/flows/find-examples.ts';
 import '@/ai/flows/generate-rapid-questions.ts';
 import '@/ai/flows/generate-game-challenge.ts';
+import '@/ai/flows/generate-workout.ts';
+import '@/ai/flows/generate-diet-plan.ts';

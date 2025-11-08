@@ -184,8 +184,7 @@
         "quizId",
         "text",
         "correctAnswer",
-        "incorrectAnswers"
-      ]
+        "incorrectAnswers"      ]
     },
     "PracticeExam": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -266,6 +265,87 @@
         "level",
         "lastPlayed"
       ]
+    },
+    "Workout": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Workout",
+      "type": "object",
+      "description": "Represents a user's scheduled workout.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the workout."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the user who this workout belongs to."
+        },
+        "workoutName": {
+          "type": "string",
+          "description": "The name of the workout."
+        },
+        "date": {
+          "type": "string",
+          "description": "The date the workout is scheduled for.",
+          "format": "date"
+        },
+        "exercises": {
+          "type": "array",
+          "description": "List of exercises in the workout.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "exerciseName": {"type": "string"},
+              "sets": {"type": "string"},
+              "reps": {"type": "string"}
+            },
+            "required": ["exerciseName", "sets", "reps"]
+          }
+        },
+        "completed": {
+            "type": "boolean",
+            "description": "Whether the workout has been completed."
+        }
+      },
+      "required": ["id", "userId", "workoutName", "date", "exercises", "completed"]
+    },
+    "DietPlan": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "DietPlan",
+      "type": "object",
+      "description": "Represents a user's diet plan.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the diet plan."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the user who this diet plan belongs to."
+        },
+        "planName": {
+          "type": "string",
+          "description": "The name of the diet plan."
+        },
+        "date": {
+            "type": "string",
+            "description": "The date the diet plan is for.",
+            "format": "date"
+        },
+        "meals": {
+          "type": "array",
+          "description": "List of meals in the diet plan.",
+          "items": {
+            "type": "object",
+            "properties": {
+                "mealName": {"type": "string"},
+                "description": {"type": "string"}
+            },
+            "required": ["mealName", "description"]
+          }
+        }
+      },
+      "required": ["id", "userId", "planName", "date", "meals"]
     }
   },
   "auth": {
@@ -424,6 +504,46 @@
             {
               "name": "gamifiedLearningId",
               "description": "The unique identifier for the gamified learning record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/workouts/{workoutId}",
+        "definition": {
+          "entityName": "Workout",
+          "schema": {
+            "$ref": "#/backend/entities/Workout"
+          },
+          "description": "Stores user-scheduled workouts. Path-based ownership enforced.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "workoutId",
+              "description": "The unique identifier for the workout."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/dietPlans/{dietPlanId}",
+        "definition": {
+          "entityName": "DietPlan",
+          "schema": {
+            "$ref": "#/backend/entities/DietPlan"
+          },
+          "description": "Stores user diet plans. Path-based ownership enforced.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "dietPlanId",
+              "description": "The unique identifier for the diet plan."
             }
           ]
         }

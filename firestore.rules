@@ -172,5 +172,23 @@ service cloud.firestore {
       allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId; // Immutable userId
       allow delete: if isExistingOwner(userId);
     }
+
+     /**
+     * @description Rule for /users/{userId}/workouts/{workoutId} documents.
+     * @path /users/{userId}/workouts/{workoutId}
+     * @principle Enforces document ownership for user workouts.
+     */
+    match /users/{userId}/workouts/{workoutId} {
+      allow get, list, create, update, delete: if isOwner(userId);
+    }
+
+    /**
+     * @description Rule for /users/{userId}/dietPlans/{dietPlanId} documents.
+     * @path /users/{userId}/dietPlans/{dietPlanId}
+     * @principle Enforces document ownership for user diet plans.
+     */
+    match /users/{userId}/dietPlans/{dietPlanId} {
+      allow get, list, create, update, delete: if isOwner(userId);
+    }
   }
 }
