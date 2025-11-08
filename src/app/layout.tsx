@@ -7,7 +7,7 @@ import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { ThemeProvider } from '@/components/theme-provider';
 
 export const metadata: Metadata = {
-  title: 'neurons',
+  title: 'neuron',
   description: 'Personalized paths in education, fitness, and mental health.',
 };
 
