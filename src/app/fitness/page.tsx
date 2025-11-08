@@ -22,7 +22,6 @@ import { useToast } from '@/hooks/use-toast';
 import type { WithId, Workout, Availability } from '@/lib/types';
 import { Input } from '@/components/ui/input';
 import Link from 'next/link';
-import { Progress } from '@/components/ui/progress';
 
 function FitnessJourney({ workouts }: { workouts: WithId<Workout>[] }) {
     const completedWorkouts = useMemo(() => workouts.filter(w => w.completed).length, [workouts]);
@@ -140,6 +139,7 @@ function WorkoutScheduler() {
         };
         
         try {
+            if (!firestore) return;
             const workoutsCollection = collection(firestore, 'users', user.uid, 'workouts');
             await addDoc(workoutsCollection, newWorkout);
             toast({
