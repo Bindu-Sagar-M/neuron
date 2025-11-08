@@ -215,9 +215,9 @@ function WorkoutScheduler() {
                             busy: busyDays
                         }}
                         modifiersClassNames={{
-                            scheduled: 'bg-primary/20 text-primary-foreground',
-                            free: 'bg-green-500/20 text-green-700',
-                            busy: 'bg-red-500/20 text-red-700'
+                            scheduled: 'bg-primary/30 text-primary-foreground font-bold',
+                            free: 'bg-green-500/30 text-green-800 font-bold',
+                            busy: 'bg-red-500/30 text-red-800 line-through'
                         }}
                     />
                      <div className="flex gap-4">
@@ -229,9 +229,9 @@ function WorkoutScheduler() {
                         </Button>
                     </div>
                     <div className='flex flex-col gap-2 text-sm text-muted-foreground'>
-                        <div className='flex items-center gap-2'><span className='w-4 h-4 rounded-full bg-primary/20'></span>Scheduled Workout</div>
-                        <div className='flex items-center gap-2'><span className='w-4 h-4 rounded-full bg-green-500/20'></span>Free Day</div>
-                        <div className='flex items-center gap-2'><span className='w-4 h-4 rounded-full bg-red-500/20'></span>Busy Day</div>
+                        <div className='flex items-center gap-2'><span className='w-4 h-4 rounded-full bg-primary/30'></span>Scheduled Workout</div>
+                        <div className='flex items-center gap-2'><span className='w-4 h-4 rounded-full bg-green-500/30'></span>Free Day</div>
+                        <div className='flex items-center gap-2'><span className='w-4 h-4 rounded-full bg-red-500/30'></span>Busy Day</div>
                     </div>
                 </div>
             </CardContent>
@@ -324,5 +324,3 @@ export default function FitnessPage() {
     </div>
   );
 }
-
-    
