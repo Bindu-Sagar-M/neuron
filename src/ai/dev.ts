@@ -24,3 +24,5 @@ import '@/ai/flows/find-competitions.ts';
 import '@/ai/flows/find-animated-videos.ts';
 import '@/ai/flows/generate-meditation.ts';
 import '@/ai/flows/generate-breathing-exercise.ts';
+import '@/ai/flows/suggest-books.ts';
+import '@/ai/flows/suggest-music.ts';

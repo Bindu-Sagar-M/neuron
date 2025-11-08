@@ -3,12 +3,15 @@
 import { useState, useTransition } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { BrainCircuit, Wind, Sparkles, Loader2 } from "lucide-react";
+import { BrainCircuit, Wind, Sparkles, BookHeart, Music } from "lucide-react";
 import { generateMeditation, type GeneratedMeditation } from '@/ai/flows/generate-meditation';
 import { generateBreathingExercise, type GeneratedBreathingExercise } from '@/ai/flows/generate-breathing-exercise';
+import { suggestBooks, type BookSuggestion } from '@/ai/flows/suggest-books';
+import { suggestMusic, type MusicSuggestion } from '@/ai/flows/suggest-music';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
 
 function GuidedMeditation() {
     const [theme, setTheme] = useState('');
@@ -131,6 +134,132 @@ function MindfulBreathing() {
     );
 }
 
+function BookSuggestions() {
+    const [theme, setTheme] = useState('');
+    const [books, setBooks] = useState<BookSuggestion[]>([]);
+    const [isPending, startTransition] = useTransition();
+
+    const handleSuggestBooks = () => {
+        if (!theme) return;
+        startTransition(async () => {
+            setBooks([]);
+            const result = await suggestBooks({ theme });
+            setBooks(result.books);
+        });
+    };
+
+    return (
+        <div className="space-y-4">
+            <Select onValueChange={setTheme} value={theme}>
+                <SelectTrigger>
+                    <SelectValue placeholder="Select a theme for book suggestions..." />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="managing anxiety">Managing Anxiety</SelectItem>
+                    <SelectItem value="practicing mindfulness">Practicing Mindfulness</SelectItem>
+                    <SelectItem value="building resilience">Building Resilience</SelectItem>
+                    <SelectItem value="finding happiness">Finding Happiness</SelectItem>
+                </SelectContent>
+            </Select>
+            <Button onClick={handleSuggestBooks} disabled={isPending || !theme} className="w-full">
+                {isPending ? 'Finding Books...' : 'Suggest Books'}
+            </Button>
+            {isPending && <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4"><Skeleton className="h-32" /><Skeleton className="h-32" /></div>}
+            {books.length > 0 && (
+                <div className="pt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {books.map((book, index) => (
+                        <Card key={index} className="p-4">
+                            <h4 className="font-bold text-lg">{book.title}</h4>
+                            <p className="text-sm text-muted-foreground italic">by {book.author}</p>
+                            <p className="text-sm mt-2">{book.summary}</p>
+                        </Card>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}
+
+function MusicSuggestions() {
+    const [theme, setTheme] = useState('');
+    const [music, setMusic] = useState<MusicSuggestion[]>([]);
+    const [isPending, startTransition] = useTransition();
+
+    const handleSuggestMusic = () => {
+        if (!theme) return;
+        startTransition(async () => {
+            setMusic([]);
+            const result = await suggestMusic({ theme });
+            setMusic(result.suggestions);
+        });
+    };
+
+    return (
+        <div className="space-y-4">
+            <Select onValueChange={setTheme} value={theme}>
+                <SelectTrigger>
+                    <SelectValue placeholder="Select a mood for music suggestions..." />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="calm and relaxing">Calm & Relaxing</SelectItem>
+                    <SelectItem value="instrumental focus">Instrumental Focus</SelectItem>
+                    <SelectItem value="uplifting and positive">Uplifting & Positive</SelectItem>
+                    <SelectItem value="nature sounds">Nature Sounds</SelectItem>
+                </SelectContent>
+            </Select>
+            <Button onClick={handleSuggestMusic} disabled={isPending || !theme} className="w-full">
+                {isPending ? 'Finding Music...' : 'Suggest Music'}
+            </Button>
+            {isPending && <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4"><Skeleton className="h-24" /><Skeleton className="h-24" /></div>}
+            {music.length > 0 && (
+                <div className="pt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {music.map((item, index) => (
+                        <Card key={index} className="p-4">
+                            <h4 className="font-bold text-lg">{item.title}</h4>
+                            <p className="text-sm text-muted-foreground">{item.artistOrGenre}</p>
+                            <p className="text-sm mt-2">{item.reason}</p>
+                        </Card>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}
+
+function SoothingSuggestions() {
+    return (
+        <Card className="w-full">
+            <CardHeader>
+                <div className="flex justify-center mb-4">
+                    <BookHeart className="w-16 h-16 text-accent inline-block mr-4" />
+                    <Music className="w-16 h-16 text-accent inline-block" />
+                </div>
+                <CardTitle className="font-headline text-3xl text-center">
+                    Soothing Suggestions
+                </CardTitle>
+                <CardDescription className="text-center">
+                    Discover books and music to calm your mind and lift your spirits.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Tabs defaultValue="books">
+                    <TabsList className="grid w-full grid-cols-2">
+                        <TabsTrigger value="books"><BookHeart className='mr-2' /> Books</TabsTrigger>
+                        <TabsTrigger value="music"><Music className='mr-2' /> Music</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="books" className="py-4">
+                        <BookSuggestions />
+                    </TabsContent>
+                    <TabsContent value="music" className="py-4">
+                        <MusicSuggestions />
+                    </TabsContent>
+                </Tabs>
+            </CardContent>
+        </Card>
+    );
+}
+
+
 export default function MentalHealthPage() {
   return (
     <main className="container mx-auto py-8 px-4 flex-1">
@@ -147,6 +276,7 @@ export default function MentalHealthPage() {
       <div className="flex flex-col gap-8 max-w-4xl mx-auto">
         <GuidedMeditation />
         <MindfulBreathing />
+        <SoothingSuggestions />
       </div>
     </main>
   );
