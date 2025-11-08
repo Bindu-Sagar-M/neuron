@@ -12,4 +12,13 @@ export type Workout = {
     completed: boolean;
 };
 
+export type Availability = {
+    id: string;
+    userId: string;
+    date: string;
+    status: 'free' | 'busy';
+}
+
 export type WithId<T> = T & { id: string };
+
+    

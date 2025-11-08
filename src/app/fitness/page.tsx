@@ -4,17 +4,16 @@ import { useState, useTransition, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Calendar as CalendarIcon, Dumbbell, UtensilsCrossed } from "lucide-react";
+import { Calendar as CalendarIcon, Dumbbell, UtensilsCrossed, CheckCircle, XCircle } from "lucide-react";
 import { generateWorkout, type GeneratedWorkout } from '@/ai/flows/generate-workout';
 import { generateDietPlan, type GeneratedDietPlan } from '@/ai/flows/generate-diet-plan';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, setDoc, doc, deleteDoc, where, query, getDocs } from 'firebase/firestore';
 import { Calendar } from '@/components/ui/calendar';
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
-import type { WithId, Workout } from '@/lib/types';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import type { WithId, Workout, Availability } from '@/lib/types';
 
 
 function WorkoutScheduler() {
@@ -31,11 +30,26 @@ function WorkoutScheduler() {
         return collection(firestore, 'users', user.uid, 'workouts');
     }, [firestore, user]);
 
+    const availabilityQuery = useMemoFirebase(() => {
+        if (!user) return null;
+        return collection(firestore, 'users', user.uid, 'availability');
+    }, [firestore, user]);
+
     const { data: scheduledWorkouts } = useCollection<Workout>(workoutsQuery);
+    const { data: availabilityData, isLoading: isAvailabilityLoading } = useCollection<Availability>(availabilityQuery);
 
     const scheduledDays = useMemo(() => {
         return scheduledWorkouts?.map(w => new Date(w.date + 'T00:00:00')) || [];
     }, [scheduledWorkouts]);
+    
+    const freeDays = useMemo(() => {
+        return availabilityData?.filter(a => a.status === 'free').map(a => new Date(a.date + 'T00:00:00')) || [];
+    }, [availabilityData]);
+    
+    const busyDays = useMemo(() => {
+        return availabilityData?.filter(a => a.status === 'busy').map(a => new Date(a.date + 'T00:00:00')) || [];
+    }, [availabilityData]);
+
 
     const handleGenerateWorkout = () => {
         if (!goal) return;
@@ -79,6 +93,56 @@ function WorkoutScheduler() {
             });
         }
     };
+    
+    const setAvailability = async (status: 'free' | 'busy') => {
+        if (!date || !user || !availabilityQuery) return;
+
+        const dateString = format(date, 'yyyy-MM-dd');
+        
+        try {
+             // Check if a record for this date already exists
+            const q = query(availabilityQuery, where("date", "==", dateString));
+            const querySnapshot = await getDocs(q);
+
+            if (!querySnapshot.empty) {
+                // Update existing record
+                const docToUpdate = querySnapshot.docs[0];
+                if (docToUpdate.data().status === status) {
+                     // If the status is the same, treat it as a toggle to remove
+                    await deleteDoc(docToUpdate.ref);
+                     toast({
+                        title: 'Availability Cleared',
+                        description: `Your availability for ${format(date, 'PPP')} has been cleared.`,
+                    });
+                } else {
+                    await setDoc(docToUpdate.ref, { status }, { merge: true });
+                     toast({
+                        title: 'Availability Updated',
+                        description: `You've marked ${format(date, 'PPP')} as ${status}.`,
+                    });
+                }
+            } else {
+                // Add new record
+                const docId = `${user.uid}_${dateString}`;
+                await setDoc(doc(availabilityQuery, docId), {
+                    userId: user.uid,
+                    date: dateString,
+                    status: status,
+                });
+                toast({
+                    title: 'Availability Set',
+                    description: `You've marked ${format(date, 'PPP')} as ${status}.`,
+                });
+            }
+        } catch (error) {
+             console.error("Error setting availability: ", error);
+            toast({
+                variant: 'destructive',
+                title: 'Update Failed',
+                description: 'Could not update your availability. Please try again.',
+            });
+        }
+    }
 
 
     return (
@@ -91,7 +155,7 @@ function WorkoutScheduler() {
                     AI Workout Scheduler
                 </CardTitle>
                 <CardDescription className="text-center">
-                    Generate a workout and add it to your calendar. Days with scheduled workouts will be highlighted.
+                    Generate a workout and add it to your calendar. Mark days as free or busy to plan your week.
                 </CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -139,17 +203,36 @@ function WorkoutScheduler() {
                         </div>
                     )}
                 </div>
-                 <div className="flex justify-center">
+                 <div className="flex flex-col items-center gap-4">
                     <Calendar
                         mode="single"
                         selected={date}
                         onSelect={setDate}
                         className="rounded-md border"
-                        modifiers={{ scheduled: scheduledDays }}
+                        modifiers={{ 
+                            scheduled: scheduledDays,
+                            free: freeDays,
+                            busy: busyDays
+                        }}
                         modifiersClassNames={{
                             scheduled: 'bg-primary/20 text-primary-foreground',
+                            free: 'bg-green-500/20 text-green-700',
+                            busy: 'bg-red-500/20 text-red-700'
                         }}
                     />
+                     <div className="flex gap-4">
+                        <Button variant="outline" onClick={() => setAvailability('free')} disabled={!date || !user}>
+                           <CheckCircle className="text-green-600 mr-2" /> Mark as Free
+                        </Button>
+                        <Button variant="outline" onClick={() => setAvailability('busy')} disabled={!date || !user}>
+                            <XCircle className="text-red-600 mr-2" /> Mark as Busy
+                        </Button>
+                    </div>
+                    <div className='flex flex-col gap-2 text-sm text-muted-foreground'>
+                        <div className='flex items-center gap-2'><span className='w-4 h-4 rounded-full bg-primary/20'></span>Scheduled Workout</div>
+                        <div className='flex items-center gap-2'><span className='w-4 h-4 rounded-full bg-green-500/20'></span>Free Day</div>
+                        <div className='flex items-center gap-2'><span className='w-4 h-4 rounded-full bg-red-500/20'></span>Busy Day</div>
+                    </div>
                 </div>
             </CardContent>
         </Card>
@@ -241,3 +324,5 @@ export default function FitnessPage() {
     </div>
   );
 }
+
+    

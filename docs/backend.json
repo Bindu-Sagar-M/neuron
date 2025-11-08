@@ -346,6 +346,33 @@
         }
       },
       "required": ["id", "userId", "planName", "date", "meals"]
+    },
+    "Availability": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Availability",
+      "type": "object",
+      "description": "Represents a user's availability for a specific day.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the availability record."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the user this availability belongs to."
+        },
+        "date": {
+          "type": "string",
+          "description": "The date for which availability is being set (YYYY-MM-DD).",
+          "format": "date"
+        },
+        "status": {
+          "type": "string",
+          "description": "The availability status for the day.",
+          "enum": ["free", "busy"]
+        }
+      },
+      "required": ["id", "userId", "date", "status"]
     }
   },
   "auth": {
@@ -547,8 +574,29 @@
             }
           ]
         }
+      },
+       {
+        "path": "/users/{userId}/availability/{availabilityId}",
+        "definition": {
+          "entityName": "Availability",
+          "schema": {
+            "$ref": "#/backend/entities/Availability"
+          },
+          "description": "Stores user's availability for specific dates. Path-based ownership enforced.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "availabilityId",
+              "description": "The unique identifier for the availability record."
+            }
+          ]
+        }
       }
     ],
     "reasoning": "The Firestore structure is designed to support the IntelliWell platform's core features, focusing on personalized learning paths in education, fitness, and mental health. User data is stored under `/users/{userId}` for private user-specific information. Education topics, flashcards, quizzes, questions, practice exams, and gamified learning data are organized under user-owned paths to ensure data isolation and simplified security rules based on path-based ownership. This approach avoids complex authorization logic and enables atomic operations. Specifically: \n\n*   **Authorization Independence:** The design avoids `get()` calls in security rules by structuring data under user-owned paths. For example, `EducationTopic` documents are stored under `/users/{userId}/educationTopics/{educationTopicId}`. This structure ensures that access control can be determined solely based on the path and the user's authentication status (`request.auth.uid`). There is no need to fetch parent documents to determine authorization.\n*   **QAPs (List Operations):** Secure `list` operations are supported by structuring data into collections with homogeneous security requirements. For example, listing education topics is done within the `/users/{userId}/educationTopics` collection, ensuring that only the user can access their own education topics.  No filtering based on document content is required in rules.\n*   **Invariants:**  Timestamps (createdAt, updatedAt, searchDate, lastPlayed) maintain data integrity and can be enforced in security rules. User ID in the nested collections ensures integrity of ownerships.\n*   **Scalability:** The hierarchical structure is scalable as the number of users and their associated data grows. Firestore's indexing and query capabilities can be efficiently utilized to retrieve user-specific learning data.\n\nThis structure allows for simple, robust, and easily debuggable security rules."
   }
 }
+    

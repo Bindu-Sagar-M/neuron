@@ -190,5 +190,16 @@ service cloud.firestore {
     match /users/{userId}/dietPlans/{dietPlanId} {
       allow get, list, create, update, delete: if isOwner(userId);
     }
+
+    /**
+     * @description Rule for /users/{userId}/availability/{availabilityId} documents.
+     * @path /users/{userId}/availability/{availabilityId}
+     * @principle Enforces document ownership for user availability.
+     */
+    match /users/{userId}/availability/{availabilityId} {
+      allow get, list, create, update, delete: if isOwner(userId);
+    }
   }
 }
+
+    
