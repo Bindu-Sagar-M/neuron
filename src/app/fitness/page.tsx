@@ -8,7 +8,7 @@ import { Calendar as CalendarIcon, Dumbbell, UtensilsCrossed, CheckCircle, XCirc
 import { generateWorkout, type GeneratedWorkout } from '@/ai/flows/generate-workout';
 import { generateDietPlan, type GeneratedDietPlan } from '@/ai/flows/generate-diet-plan';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useUser, useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking, setDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
 import { collection, addDoc, serverTimestamp, setDoc, doc, deleteDoc, where, query, getDocs } from 'firebase/firestore';
 import { Calendar } from '@/components/ui/calendar';
 import { format } from 'date-fns';
@@ -71,80 +71,67 @@ function WorkoutScheduler() {
         }
 
         if (!workoutsQuery) return;
-
-        try {
-            await addDoc(workoutsQuery, {
-                userId: user.uid,
-                workoutName: workout.workoutName,
-                date: format(date, 'yyyy-MM-dd'),
-                exercises: workout.exercises,
-                completed: false,
-                createdAt: serverTimestamp(),
-            });
-            toast({
-                title: 'Workout Scheduled!',
-                description: `${workout.workoutName} has been added to your schedule for ${format(date, 'PPP')}.`,
-            });
-            setWorkout(null);
-        } catch (error) {
-            console.error("Error adding workout to schedule: ", error);
-            toast({
-                variant: 'destructive',
-                title: 'Scheduling Failed',
-                description: 'There was a problem adding the workout to your schedule. Please try again.',
-            });
-        }
+        
+        addDocumentNonBlocking(workoutsQuery, {
+            userId: user.uid,
+            workoutName: workout.workoutName,
+            date: format(date, 'yyyy-MM-dd'),
+            exercises: workout.exercises,
+            completed: false,
+            createdAt: serverTimestamp(),
+        });
+        toast({
+            title: 'Workout Scheduled!',
+            description: `${workout.workoutName} has been added to your schedule for ${format(date, 'PPP')}.`,
+        });
+        setWorkout(null);
     };
     
     const setAvailability = async (status: 'free' | 'busy') => {
         if (!date || !user || !availabilityQuery) return;
-
+    
         const dateString = format(date, 'yyyy-MM-dd');
-        
+    
         try {
-             // Check if a record for this date already exists
             const q = query(availabilityQuery, where("date", "==", dateString));
             const querySnapshot = await getDocs(q);
-
+    
             if (!querySnapshot.empty) {
-                // Update existing record
                 const docToUpdate = querySnapshot.docs[0];
                 if (docToUpdate.data().status === status) {
-                     // If the status is the same, treat it as a toggle to remove
-                    await deleteDoc(docToUpdate.ref);
-                     toast({
+                    deleteDocumentNonBlocking(docToUpdate.ref);
+                    toast({
                         title: 'Availability Cleared',
                         description: `Your availability for ${format(date, 'PPP')} has been cleared.`,
                     });
                 } else {
-                    await setDoc(docToUpdate.ref, { status }, { merge: true });
-                     toast({
+                    updateDocumentNonBlocking(docToUpdate.ref, { status });
+                    toast({
                         title: 'Availability Updated',
                         description: `You've marked ${format(date, 'PPP')} as ${status}.`,
                     });
                 }
             } else {
-                // Add new record
                 const docId = `${user.uid}_${dateString}`;
-                await setDoc(doc(availabilityQuery, docId), {
+                setDocumentNonBlocking(doc(availabilityQuery, docId), {
                     userId: user.uid,
                     date: dateString,
                     status: status,
-                });
+                }, { merge: false });
                 toast({
                     title: 'Availability Set',
                     description: `You've marked ${format(date, 'PPP')} as ${status}.`,
                 });
             }
         } catch (error) {
-             console.error("Error setting availability: ", error);
+            console.error("Error setting availability: ", error);
             toast({
                 variant: 'destructive',
                 title: 'Update Failed',
                 description: 'Could not update your availability. Please try again.',
             });
         }
-    }
+    };
 
 
     return (
@@ -326,3 +313,5 @@ export default function FitnessPage() {
     </div>
   );
 }
+
+    
