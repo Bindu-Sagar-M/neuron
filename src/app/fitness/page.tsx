@@ -139,7 +139,7 @@ function WorkoutScheduler() {
         };
         
         try {
-            if (!firestore) return;
+            if (!firestore || !user) return;
             const workoutsCollection = collection(firestore, 'users', user.uid, 'workouts');
             await addDoc(workoutsCollection, newWorkout);
             toast({
@@ -335,7 +335,7 @@ function DietPlanner() {
                     AI Diet Planner
                 </CardTitle>
                 <CardDescription className="text-center">
-                    Tell us about your workout routine and dietary needs. Our AI will suggest a personalized diet plan.
+                    Describe your health goals and preferences, and get a personalized diet plan.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -438,7 +438,7 @@ function YogaAndHomeWorkout() {
                     <Heart className="w-16 h-16 text-accent" />
                 </div>
                 <CardTitle className="font-headline text-3xl text-center">
-                    Yoga &amp; Home Workout
+                    Yoga & Home Fitness
                 </CardTitle>
                 <CardDescription className="text-center">
                     Quick wellness sessions for your busy days. Get personalized yoga poses or a 20-minute home workout.
@@ -494,7 +494,7 @@ function YogaAndHomeWorkout() {
                 <div className="space-y-4">
                     <h3 className="text-2xl font-bold font-headline flex items-center gap-2"><Sparkles className="text-accent" /> 20-Min Home Workout</h3>
                      <CardDescription>
-                        No equipment needed. Just press the button to get a quick and effective workout.
+                        No equipment needed. Just press a button to get a quick and effective workout.
                     </CardDescription>
                     <Button onClick={handleGenerateHomeWorkout} disabled={isWorkoutPending} className="w-full">
                         {isWorkoutPending ? 'Generating Workout...' : 'Generate 20-Min Workout'}
@@ -543,7 +543,7 @@ function HealthQnA() {
                     Health & Fitness Q&A
                 </CardTitle>
                 <CardDescription className="text-center">
-                    Ask our AI anything about health, fitness, and nutrition.
+                    Ask our AI anything about health, fitness, and nutrition for expert answers.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -678,7 +678,7 @@ function BeginnerFitness() {
                     Fitness for Beginners
                 </CardTitle>
                 <CardDescription className="text-center">
-                    New to fitness? Learn the basics with AI-suggested animated videos.
+                    New to fitness? Learn the basics with our AI-suggested animated videos.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">

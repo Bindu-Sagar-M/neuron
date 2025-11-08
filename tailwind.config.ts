@@ -100,7 +100,7 @@ export default {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
       },
-      typography: (theme) => ({
+      typography: (theme: (arg0: string) => any) => ({
         DEFAULT: {
           css: {
             color: 'hsl(var(--foreground))',
@@ -110,10 +110,10 @@ export default {
                 color: 'hsl(var(--accent))',
               },
             },
-            h1: { color: 'hsl(var(--primary))' },
-            h2: { color: 'hsl(var(--primary))' },
-            h3: { color: 'hsl(var(--primary))' },
-            h4: { color: 'hsl(var(--primary))' },
+            h1: { color: 'hsl(var(--primary))', fontFamily: theme('fontFamily.headline') },
+            h2: { color: 'hsl(var(--primary))', fontFamily: theme('fontFamily.headline') },
+            h3: { color: 'hsl(var(--primary))', fontFamily: theme('fontFamily.headline') },
+            h4: { color: 'hsl(var(--primary))', fontFamily: theme('fontFamily.headline') },
             strong: { color: 'hsl(var(--foreground))' },
             code: { color: 'hsl(var(--accent))' },
           },

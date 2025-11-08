@@ -323,7 +323,7 @@ export default function MentalHealthPage() {
         </div>
         <h1 className="text-4xl md:text-5xl font-bold font-headline text-primary">Mental Wellness Hub</h1>
         <p className="text-lg text-muted-foreground mt-2 max-w-2xl mx-auto">
-          Tools and resources to help you find balance and peace.
+          Intelligent tools and resources to help you find balance, peace, and resilience.
         </p>
       </header>
 

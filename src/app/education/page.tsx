@@ -124,7 +124,7 @@ export default function EducationPage() {
       <header className="text-center mb-12">
         <h1 className="text-4xl md:text-5xl font-bold font-headline text-primary">Education Hub</h1>
         <p className="text-lg text-muted-foreground mt-2 max-w-2xl mx-auto">
-          Your personalized learning command center. {user ? `Welcome back, ${user.displayName || 'learner'}!` : 'Connect your portal or search for topics to get started.'}
+          Your personalized learning command center.
         </p>
         <div className="mt-4">
             <Button asChild variant="link">
@@ -144,7 +144,7 @@ export default function EducationPage() {
                 Link Your School Portal
                 </CardTitle>
                 <CardDescription>
-                Connect your school or college portal to automatically sync your syllabus and topics.
+                Connect to sync your syllabus and get personalized learning materials.
                 </CardDescription>
             </CardHeader>
             <CardContent className="flex-grow flex items-center justify-center">
@@ -158,9 +158,9 @@ export default function EducationPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="font-headline">Find a Topic</CardTitle>
+            <CardTitle className="font-headline">Explore Any Topic</CardTitle>
             <CardDescription>
-              Don't have a portal? No problem. Search for any topic you want to learn.
+             Search for any subject or topic you want to learn about.
             </CardDescription>
           </CardHeader>
           <CardContent>
