@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { signOut } from 'firebase/auth';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
+import { ThemeToggle } from '../theme-toggle';
 
 function UserNav() {
   const { user, isUserLoading } = useUser();
@@ -108,6 +109,7 @@ export function Header() {
           </Link>
         </div>
         <div className="flex flex-1 items-center justify-end space-x-2">
+           <ThemeToggle />
           <nav className="flex items-center">
             <UserNav />
           </nav>
