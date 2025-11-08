@@ -1,13 +1,14 @@
 'use client';
 
-import { useState, useTransition, useMemo } from 'react';
+import { useState, useTransition, useMemo, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Calendar as CalendarIcon, Dumbbell, UtensilsCrossed, CheckCircle, XCircle, Heart, Sparkles, HelpCircle, Trophy, Flag, Mountain, GraduationCap } from "lucide-react";
+import { Calendar as CalendarIcon, Dumbbell, UtensilsCrossed, CheckCircle, XCircle, Heart, Sparkles, HelpCircle, Trophy, Flag, Mountain, GraduationCap, Volume2, Loader2, Play, Pause } from "lucide-react";
 import { generateWorkout, type GeneratedWorkout } from '@/ai/flows/generate-workout';
 import { generateDietPlan, type GeneratedDietPlan } from '@/ai/flows/generate-diet-plan';
 import { generateYogaPoses, type GeneratedYogaPose } from '@/ai/flows/generate-yoga-poses';
+import { generateYogaAudio } from '@/ai/flows/generate-yoga-audio';
 import { generateHomeWorkout, type GeneratedHomeWorkout } from '@/ai/flows/generate-home-workout';
 import { answerHealthQuestion, type AnswerHealthQuestionOutput } from '@/ai/flows/answer-health-question';
 import { findCompetitions, type Competition } from '@/ai/flows/find-competitions';
@@ -402,12 +403,26 @@ function YogaAndHomeWorkout() {
     const [isYogaPending, startYogaTransition] = useTransition();
     const [isWorkoutPending, startWorkoutTransition] = useTransition();
 
+    const [audioUrl, setAudioUrl] = useState<string | null>(null);
+    const [isAudioLoading, setIsAudioLoading] = useState(false);
+    const [isAudioPlaying, setIsAudioPlaying] = useState(false);
+    const audioRef = useRef<HTMLAudioElement | null>(null);
+
+
     const handleGenerateYoga = () => {
         if (!age) return;
         startYogaTransition(async () => {
             setYogaPoses(null);
+            setAudioUrl(null);
+            setIsAudioLoading(true);
+
             const result = await generateYogaPoses({ age: parseInt(age), constraints });
             setYogaPoses(result);
+
+            const textToSpeak = result.poses.map(p => `Pose: ${p.poseName}. ${p.description} Benefits: ${p.benefits}`).join(' ');
+            const audioResult = await generateYogaAudio({ textToSpeak });
+            setAudioUrl(audioResult.audioUrl);
+            setIsAudioLoading(false);
         });
     };
 
@@ -418,6 +433,18 @@ function YogaAndHomeWorkout() {
             setHomeWorkout(result);
         });
     };
+    
+    const toggleAudio = () => {
+        if (audioRef.current) {
+            if (isAudioPlaying) {
+                audioRef.current.pause();
+            } else {
+                audioRef.current.play();
+            }
+            setIsAudioPlaying(!isAudioPlaying);
+        }
+    };
+
 
     return (
         <Card className="w-full">
@@ -434,7 +461,20 @@ function YogaAndHomeWorkout() {
             </CardHeader>
             <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-4">
-                    <h3 className="text-2xl font-bold font-headline flex items-center gap-2"><Sparkles className="text-accent" /> AI Yoga Assistant</h3>
+                     <div className="flex justify-between items-center">
+                        <h3 className="text-2xl font-bold font-headline flex items-center gap-2">
+                            <Sparkles className="text-accent" /> AI Yoga Assistant
+                        </h3>
+                        <div className="flex items-center gap-2">
+                             {isAudioLoading && <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />}
+                            {audioUrl && !isAudioLoading && (
+                                <Button variant="ghost" size="icon" onClick={toggleAudio}>
+                                    {isAudioPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6" />}
+                                </Button>
+                            )}
+                            <Volume2 className={`w-6 h-6 ${audioUrl ? 'text-accent' : 'text-muted-foreground'}`} />
+                        </div>
+                    </div>
                     <Input 
                         type="number" 
                         placeholder="Your age" 
@@ -450,7 +490,7 @@ function YogaAndHomeWorkout() {
                     <Button onClick={handleGenerateYoga} disabled={isYogaPending || !age} className="w-full">
                         {isYogaPending ? 'Suggesting Poses...' : 'Suggest Yoga Poses'}
                     </Button>
-                    {isYogaPending && <Skeleton className="h-40 w-full" />}
+                    {isYogaPending && !yogaPoses && <Skeleton className="h-40 w-full" />}
                     {yogaPoses && (
                         <div className="pt-4 space-y-4">
                             {yogaPoses.poses.map((pose, index) => (
@@ -487,6 +527,7 @@ function YogaAndHomeWorkout() {
                     )}
                 </div>
             </CardContent>
+            {audioUrl && <audio ref={audioRef} src={audioUrl} onEnded={() => setIsAudioPlaying(false)} />}
         </Card>
     );
 }
@@ -611,11 +652,11 @@ function BodyArena() {
                     <p><strong>Rules/Categories:</strong> {comp.rulesSummary}</p>
                   </div>
                   <div className="mt-4">
-                    <Button asChild variant="link" className="p-0 h-auto">
-                        <Link href={comp.url} target="_blank" rel="noopener noreferrer">
+                    <a href={comp.url} target="_blank" rel="noopener noreferrer">
+                        <Button variant="link" className="p-0 h-auto">
                             More Info & Registration
-                        </Link>
-                    </Button>
+                        </Button>
+                    </a>
                   </div>
                 </Card>
               ))}
