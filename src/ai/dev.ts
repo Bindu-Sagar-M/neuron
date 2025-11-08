@@ -26,3 +26,4 @@ import '@/ai/flows/generate-meditation.ts';
 import '@/ai/flows/generate-breathing-exercise.ts';
 import '@/ai/flows/suggest-books.ts';
 import '@/ai/flows/suggest-music.ts';
+import '@/ai/flows/generate-audio-from-text.ts';
