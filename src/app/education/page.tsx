@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { TopicSearchForm } from '@/components/education/topic-search-form';
 import { Button } from '@/components/ui/button';
 import { ExternalLink } from 'lucide-react';
+import { PortalLinker } from '@/components/education/portal-linker';
 
 export default function EducationPage() {
   return (
@@ -33,9 +34,7 @@ export default function EducationPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="flex-grow flex items-center justify-center">
-            <Button size="lg" disabled>
-              Connect Portal (Coming Soon)
-            </Button>
+            <PortalLinker />
           </CardContent>
         </Card>
 
