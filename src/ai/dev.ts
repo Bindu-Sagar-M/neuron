@@ -22,3 +22,5 @@ import '@/ai/flows/generate-home-workout.ts';
 import '@/ai/flows/answer-health-question.ts';
 import '@/ai/flows/find-competitions.ts';
 import '@/ai/flows/find-animated-videos.ts';
+import '@/ai/flows/generate-meditation.ts';
+import '@/ai/flows/generate-breathing-exercise.ts';
