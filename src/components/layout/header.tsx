@@ -104,7 +104,7 @@ export function Header() {
           <Link href="/" className="mr-6 flex items-center space-x-2">
             <Logo />
             <span className="font-bold font-headline sm:inline-block">
-              IntelliWell
+              neurons
             </span>
           </Link>
         </div>

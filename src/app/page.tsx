@@ -155,7 +155,7 @@ export default function Home() {
       <ParticleNetwork />
       <div className="text-center mb-12 relative z-10">
         <h1 className="text-4xl md:text-6xl font-headline font-bold text-primary tracking-tight">
-          Welcome to IntelliWell
+          Welcome to neurons
         </h1>
         <p className="mt-4 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
           Your personalized guide to a balanced life. Choose your path to begin.

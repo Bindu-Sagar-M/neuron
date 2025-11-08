@@ -5,23 +5,13 @@ export default function Logo(props: React.SVGProps<SVGSVGElement>) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
       className="h-6 w-6"
       {...props}
     >
-      <rect width="18" height="18" x="3" y="3" rx="2" fill="hsl(var(--primary))" />
-      <path
-        d="M9 8v8m-3-4h6"
-        stroke="hsl(var(--primary-foreground))"
-        strokeWidth="2"
-      />
-      <path
-        d="M15 8v8h3"
-        stroke="hsl(var(--primary-foreground))"
-        strokeWidth="2"
-      />
+        <path d="M12 2a10 10 0 0 0-10 10c0 4.42 2.87 8.17 6.84 9.5.6.11.82-.26.82-.57v-2.04c-2.8.6-3.4-1.2-3.4-1.2-.54-1.38-1.32-1.75-1.32-1.75-1.08-.74.08-.72.08-.72 1.2.08 1.82 1.23 1.82 1.23 1.07 1.83 2.8 1.3 3.48 1 .1-.78.42-1.3.76-1.6-2.66-.3-5.46-1.32-5.46-5.93 0-1.3.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1-.32 3.3 1.22.95-.26 1.98-.4 3-.4s2.05.14 3 .4c2.28-1.54 3.28-1.22 3.28-1.22.66 1.66.24 2.88.12 3.18.77.84 1.23 1.92 1.23 3.22 0 4.63-2.8 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.28c0 .3.22.68.82.57A10 10 0 0 0 22 12 10 10 0 0 0 12 2Z" fill="hsl(var(--primary))" />
     </svg>
   );
 }
