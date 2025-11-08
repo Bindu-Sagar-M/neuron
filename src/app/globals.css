@@ -87,20 +87,33 @@ body {
   }
 }
 
-@keyframes fall {
+.galaxy-bg {
+    background-color: #000;
+    background-image: 
+        radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px),
+        radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px),
+        radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 40px),
+        radial-gradient(rgba(255,255,255,.4), rgba(255,255,255,.1) 2px, transparent 30px);
+    background-size: 550px 550px, 350px 350px, 250px 250px, 150px 150px; 
+    background-position: 0 0, 40px 60px, 130px 270px, 70px 100px;
+}
+
+@keyframes shoot {
   0% {
-    transform: translateY(-100%);
+    transform: translate(0, 0);
     opacity: 1;
   }
   100% {
-    transform: translateY(100vh);
+    transform: translate(300px, 300px);
     opacity: 0;
   }
 }
 
-.asteroid {
+.shooting-star {
   position: absolute;
-  top: -50px;
-  animation: fall linear infinite;
-  color: hsl(var(--primary));
+  height: 2px;
+  background: linear-gradient(-45deg, hsl(var(--primary)), rgba(0, 0, 255, 0));
+  border-radius: 999px;
+  filter: drop-shadow(0 0 6px hsl(var(--primary)));
+  animation: shoot linear infinite;
 }

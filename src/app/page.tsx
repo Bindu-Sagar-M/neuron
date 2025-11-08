@@ -7,7 +7,6 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { ArrowRight, BookOpen, BrainCircuit, HeartPulse } from 'lucide-react';
-import Asteroid from '@/components/icons/asteroid';
 
 const paths = [
   {
@@ -30,26 +29,26 @@ const paths = [
   },
 ];
 
-const Asteroids = () => {
-  const asteroids = Array.from({ length: 15 }).map((_, i) => {
+const ShootingStars = () => {
+  const stars = Array.from({ length: 15 }).map((_, i) => {
     const style = {
-      left: `${Math.random() * 100}vw`,
-      animationDuration: `${Math.random() * 5 + 5}s`, // 5 to 10 seconds
-      animationDelay: `${Math.random() * 5}s`,
-      transform: `scale(${Math.random() * 0.5 + 0.5})`,
-      opacity: `${Math.random() * 0.5 + 0.3}`
+      top: `${Math.random() * 100}%`,
+      left: `${Math.random() * 100}%`,
+      width: `${Math.random() * 2 + 100}px`,
+      animationDuration: `${Math.random() * 2 + 1}s`, // 1 to 3 seconds
+      animationDelay: `${Math.random() * 3}s`,
     };
-    return <Asteroid key={i} className="asteroid" style={style} />;
+    return <div key={i} className="shooting-star" style={style} />;
   });
 
-  return <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">{asteroids}</div>;
+  return <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">{stars}</div>;
 };
 
 
 export default function Home() {
   return (
-    <main className="relative flex-1 flex flex-col items-center justify-center p-4 md:p-8 bg-grid-slate-100 dark:bg-grid-slate-900 overflow-hidden">
-      <Asteroids />
+    <main className="relative flex-1 flex flex-col items-center justify-center p-4 md:p-8 galaxy-bg overflow-hidden">
+      <ShootingStars />
       <div className="text-center mb-12 relative z-10">
         <h1 className="text-4xl md:text-6xl font-headline font-bold text-primary tracking-tight">
           Welcome to IntelliWell
