@@ -93,12 +93,7 @@ service cloud.firestore {
      * @principle Enforces document ownership, restricts access to a user's own data, validates relational integrity.
      */
     match /users/{userId}/educationTopics/{topicId}/flashcards/{flashcardId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow read, write: if isOwner(userId);
     }
 
     /**
@@ -111,12 +106,7 @@ service cloud.firestore {
      * @principle Enforces document ownership, restricts access to a user's own data, validates relational integrity.
      */
     match /users/{userId}/educationTopics/{topicId}/quizzes/{quizId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow read, write: if isOwner(userId);
     }
 
     /**
@@ -129,12 +119,7 @@ service cloud.firestore {
      * @principle Enforces document ownership, restricts access to a user's own data, validates relational integrity.
      */
     match /users/{userId}/educationTopics/{topicId}/quizzes/{quizId}/questions/{questionId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+        allow read, write: if isOwner(userId);
     }
 
     /**
@@ -179,7 +164,9 @@ service cloud.firestore {
      * @principle Enforces document ownership for user workouts.
      */
     match /users/{userId}/workouts/{workoutId} {
-      allow get, list, create, update, delete: if isOwner(userId);
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update, delete: if isExistingOwner(userId);
     }
 
     /**
@@ -188,7 +175,9 @@ service cloud.firestore {
      * @principle Enforces document ownership for user diet plans.
      */
     match /users/{userId}/dietPlans/{dietPlanId} {
-      allow get, list, create, update, delete: if isOwner(userId);
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update, delete: if isExistingOwner(userId);
     }
 
     /**
@@ -197,9 +186,9 @@ service cloud.firestore {
      * @principle Enforces document ownership for user availability.
      */
     match /users/{userId}/availability/{availabilityId} {
-      allow get, list, create, update, delete: if isOwner(userId);
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update, delete: if isExistingOwner(userId);
     }
   }
 }
-
-    

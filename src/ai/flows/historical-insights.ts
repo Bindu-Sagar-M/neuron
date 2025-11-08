@@ -9,7 +9,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { getFirestore, collection, query, where, getDocs, orderBy, limit } from 'firebase/firestore/lite';
+import { getFirestore, collection, query, where, getDocs, orderBy, limit } from 'firebase/firestore';
 import { initializeServerAdmin } from '@/firebase/server-admin';
 
 

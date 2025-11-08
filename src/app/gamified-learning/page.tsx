@@ -109,6 +109,23 @@ export default function GamifiedLearningPage() {
       setIncorrectGuesses(prev => prev + 1);
     }
   };
+  
+  const resetGame = () => {
+    setGameState('idle');
+    setGuessedLetters([]);
+    setIncorrectGuesses(0);
+    setChallenge(null);
+    setEncouragement('');
+    form.reset();
+  }
+  
+  const handlePlayAgain = () => {
+      const currentTopic = form.getValues('topic');
+      if (currentTopic) {
+        handleStartGame({ topic: currentTopic });
+      }
+  }
+
 
   const renderGameContent = () => {
     switch (gameState) {
@@ -159,7 +176,7 @@ export default function GamifiedLearningPage() {
             </div>
 
              {(gameState === 'won' || gameState === 'lost') && (
-                <Button onClick={() => form.handleSubmit(handleStartGame)()} className="mt-4">
+                <Button onClick={handlePlayAgain} className="mt-4">
                     Play Again with Same Topic
                 </Button>
             )}

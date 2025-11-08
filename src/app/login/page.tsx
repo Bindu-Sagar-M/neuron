@@ -25,7 +25,6 @@ import { useAuth, useUser } from '@/firebase';
 import { initiateEmailSignIn } from '@/firebase/non-blocking-login';
 import { redirect } from 'next/navigation';
 import { useEffect } from 'react';
-import type { UseFormSetError } from 'react-hook-form';
 
 const formSchema = z.object({
   email: z.string().email({
@@ -108,6 +107,9 @@ export default function LoginPage() {
                   </FormItem>
                 )}
               />
+              {form.formState.errors.root?.serverError && (
+                 <FormMessage>{form.formState.errors.root.serverError.message}</FormMessage>
+              )}
               <Button type="submit" className="w-full">
                 Login
               </Button>

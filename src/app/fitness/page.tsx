@@ -15,13 +15,13 @@ import { findCompetitions, type Competition } from '@/ai/flows/find-competitions
 import { findAnimatedFitnessVideos, type AnimatedVideo } from '@/ai/flows/find-animated-videos';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, addDoc, serverTimestamp, doc, where, query, getDocs, writeBatch, updateDoc, deleteDoc } from 'firebase/firestore';
+import { collection, addDoc, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { Calendar } from '@/components/ui/calendar';
-import { format, isToday } from 'date-fns';
+import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
-import type { WithId, Workout, Availability } from '@/lib/types';
+import type { Workout, Availability } from '@/lib/types';
+import { WithId } from '@/firebase/firestore/use-collection';
 import { Input } from '@/components/ui/input';
-import Link from 'next/link';
 
 function FitnessJourney({ workouts }: { workouts: WithId<Workout>[] }) {
     const completedWorkouts = useMemo(() => workouts.filter(w => w.completed).length, [workouts]);
@@ -139,7 +139,6 @@ function WorkoutScheduler() {
         };
         
         try {
-            if (!firestore || !user) return;
             const workoutsCollection = collection(firestore, 'users', user.uid, 'workouts');
             await addDoc(workoutsCollection, newWorkout);
             toast({
@@ -153,10 +152,10 @@ function WorkoutScheduler() {
         }
     };
     
-    const handleToggleComplete = (workout: WithId<Workout>) => {
+    const handleToggleComplete = async (workout: WithId<Workout>) => {
         if (!user || !firestore) return;
         const workoutRef = doc(firestore, 'users', user.uid, 'workouts', workout.id);
-        updateDoc(workoutRef, { completed: !workout.completed });
+        await updateDoc(workoutRef, { completed: !workout.completed });
         toast({
             title: `Workout ${workout.completed ? 'Marked Incomplete' : 'Completed!'}`,
             description: `Great job on ${workout.workoutName}!`,
@@ -170,22 +169,27 @@ function WorkoutScheduler() {
         const existing = availabilityData.find(a => a.date === dateString);
         const availabilityCollection = collection(firestore, 'users', user.uid, 'availability');
 
-        if (existing) {
-             if (existing.status === status) {
-                 deleteDoc(doc(availabilityCollection, existing.id));
-                 toast({ title: 'Availability Cleared' });
-             } else {
-                 updateDoc(doc(availabilityCollection, existing.id), { status });
-                 toast({ title: 'Availability Updated' });
-             }
-        } else {
-             const newAvailability: Omit<Availability, 'id'> = {
-                 userId: user.uid,
-                 date: dateString,
-                 status: status,
-             };
-             await addDoc(availabilityCollection, newAvailability);
-             toast({ title: 'Availability Set' });
+        try {
+            if (existing) {
+                 if (existing.status === status) {
+                     await deleteDoc(doc(availabilityCollection, existing.id));
+                     toast({ title: 'Availability Cleared' });
+                 } else {
+                     await updateDoc(doc(availabilityCollection, existing.id), { status });
+                     toast({ title: 'Availability Updated' });
+                 }
+            } else {
+                 const newAvailability: Omit<Availability, 'id'> = {
+                     userId: user.uid,
+                     date: dateString,
+                     status: status,
+                 };
+                 await addDoc(availabilityCollection, newAvailability);
+                 toast({ title: 'Availability Set' });
+            }
+        } catch (error) {
+            console.error('Failed to set availability', error);
+            toast({ variant: 'destructive', title: 'Update Failed' });
         }
     };
 

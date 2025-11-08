@@ -25,8 +25,7 @@ import { useAuth, useUser, useFirestore } from '@/firebase';
 import { initiateEmailSignUp } from '@/firebase/non-blocking-login';
 import { redirect } from 'next/navigation';
 import { useEffect } from 'react';
-import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import { doc, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 
 const formSchema = z.object({
@@ -64,16 +63,16 @@ export default function SignupPage() {
   }, [user, isUserLoading, next]);
 
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!auth || !firestore) return;
     initiateEmailSignUp(
         auth, 
         values.email, 
         values.password, 
         form.setError,
-        (user) => {
+        async (user) => {
             const userRef = doc(firestore, 'users', user.uid);
-            setDocumentNonBlocking(userRef, {
+            await setDoc(userRef, {
                 id: user.uid,
                 email: user.email,
                 firstName: values.firstName,
