@@ -414,12 +414,16 @@ function YogaAndHomeWorkout() {
         startYogaTransition(async () => {
             setYogaPoses(null);
             setAudioUrl(null);
-            setIsAudioLoading(true);
-
             const result = await generateYogaPoses({ age: parseInt(age), constraints });
             setYogaPoses(result);
+        });
+    };
 
-            const textToSpeak = result.poses.map(p => `Pose: ${p.poseName}. ${p.description} Benefits: ${p.benefits}`).join(' ');
+    const handleGenerateAudio = () => {
+        if (!yogaPoses) return;
+        setIsAudioLoading(true);
+        startTransition(async () => {
+             const textToSpeak = yogaPoses.poses.map(p => `Pose: ${p.poseName}. ${p.description} Benefits: ${p.benefits}`).join(' ');
             const audioResult = await generateYogaAudio({ textToSpeak });
             setAudioUrl(audioResult.audioUrl);
             setIsAudioLoading(false);
@@ -466,13 +470,15 @@ function YogaAndHomeWorkout() {
                             <Sparkles className="text-accent" /> AI Yoga Assistant
                         </h3>
                         <div className="flex items-center gap-2">
-                             {isAudioLoading && <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />}
+                            {isAudioLoading && <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />}
                             {audioUrl && !isAudioLoading && (
                                 <Button variant="ghost" size="icon" onClick={toggleAudio}>
                                     {isAudioPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6" />}
                                 </Button>
                             )}
-                            <Volume2 className={`w-6 h-6 ${audioUrl ? 'text-accent' : 'text-muted-foreground'}`} />
+                            <Button variant="ghost" size="icon" onClick={handleGenerateAudio} disabled={!yogaPoses || isAudioLoading}>
+                                <Volume2 className={`w-6 h-6 ${yogaPoses ? 'text-accent' : 'text-muted-foreground'}`} />
+                            </Button>
                         </div>
                     </div>
                     <Input 

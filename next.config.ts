@@ -30,6 +30,16 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  devIndicators: {
+    buildActivity: false,
+  },
+  // In a future major version of Next.js, this will be enabled by default.
+  // We explicitly enable it here to avoid a warning.
+  experimental: {
+    allowedDevOrigins: [
+        'https://*.cloudworkstations.dev',
+    ]
+  },
 };
 
 export default nextConfig;
