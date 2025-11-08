@@ -1,101 +1,101 @@
 OrderID,Product,Category,Price,Quantity,TotalPrice,OrderDate,Country
 1,Laptop,Electronics,1200,1,1200,2023-01-15,USA
 2,Smartphone,Electronics,800,2,1600,2023-01-16,Canada
-3,Desk Chair,Furniture,150,3,450,2023-01-17,UK
-4,Coffee Maker,Appliances,60,1,60,2023-01-18,Germany
-5,Book,Books,20,10,200,2023-01-19,USA
-6,T-shirt,Apparel,25,5,125,2023-01-20,Australia
-7,Headphones,Electronics,100,2,200,2023-01-21,Canada
-8,Blender,Appliances,80,1,80,2023-01-22,USA
-9,Jeans,Apparel,70,3,210,2023-01-23,UK
-10,Notebook,Office Supplies,5,20,100,2023-01-24,Germany
-11,Mouse,Electronics,30,2,60,2023-01-25,USA
-12,Sofa,Furniture,700,1,700,2023-01-26,France
-13,Toaster,Appliances,40,1,40,2023-01-27,Canada
-14,Running Shoes,Footwear,90,1,90,2023-01-28,USA
-15,Watch,Accessories,250,1,250,2023-01-29,Japan
-16,Backpack,Accessories,50,2,100,2023-01-30,UK
-17,Keyboard,Electronics,75,1,75,2023-01-31,USA
-18,Dining Table,Furniture,500,1,500,2023-02-01,Australia
-19,Microwave,Appliances,120,1,120,2023-02-02,USA
-20,Novel,Books,15,5,75,2023-02-03,Canada
-21,Jacket,Apparel,110,1,110,2023-02-04,Germany
-22,Monitor,Electronics,300,2,600,2023-02-05,USA
-23,Bed,Furniture,600,1,600,2023-02-06,UK
-24,Refrigerator,Appliances,800,1,800,2023-02-07,USA
-25,Sneakers,Footwear,80,2,160,2023-02-08,France
-26,Wallet,Accessories,40,3,120,2023-02-09,Canada
-27,Printer,Electronics,150,1,150,2023-02-10,USA
-28,Bookcase,Furniture,200,1,200,2023-02-11,Japan
-29,Washing Machine,Appliances,500,1,500,2023-02-12,USA
-30,Sweater,Apparel,60,2,120,2023-02-13,Australia
-31,Tablet,Electronics,400,1,400,2023-02-14,Canada
-32,Office Desk,Furniture,250,1,250,2023-02-15,USA
-33,Vacuum Cleaner,Appliances,180,1,180,2023-02-16,UK
-34,Cookbook,Books,25,3,75,2023-02-17,Germany
-35,Dress,Apparel,90,1,90,2023-02-18,USA
-36,Webcam,Electronics,50,2,100,2023-02-19,France
-37,Nightstand,Furniture,80,2,160,2023-02-20,USA
-38,Dishwasher,Appliances,450,1,450,2023-02-21,Canada
-39,Boots,Footwear,120,1,120,2023-02-22,USA
-40,Sunglasses,Accessories,130,1,130,2023-02-23,Japan
-41,External Hard Drive,Electronics,90,1,90,2023-02-24,USA
-42,Wardrobe,Furniture,350,1,350,2023-02-25,UK
-43,Air Fryer,Appliances,100,1,100,2023-02-26,Germany
-44,Biography,Books,22,4,88,2023-02-27,USA
-45,Hoodie,Apparel,55,2,110,2023-02-28,Canada
-46,Router,Electronics,80,1,80,2023-03-01,USA
-47,Coffee Table,Furniture,120,1,120,2023-03-02,Australia
-48,Oven,Appliances,600,1,600,2023-03-03,USA
-49,Sandals,Footwear,40,2,80,2023-03-04,France
-50,Belt,Accessories,30,3,90,2023-03-05,Canada
-51,Camera,Electronics,550,1,550,2023-03-06,USA
-52,TV Stand,Furniture,180,1,180,2023-03-07,Japan
-53,Electric Kettle,Appliances,35,2,70,2023-03-08,USA
-54,Hat,Apparel,20,4,80,2023-03-09,UK
-55,Speaker,Electronics,120,1,120,2023-03-10,Germany
-56,Filing Cabinet,Office Supplies,150,1,150,2023-03-11,USA
-57,Dresser,Furniture,300,1,300,2023-03-12,Canada
-58,Food Processor,Appliances,110,1,110,2023-03-13,USA
-59,Slippers,Footwear,25,2,50,2023-03-14,Australia
-60,Scarf,Accessories,30,3,90,2023-03-15,France
-61,Gaming Console,Electronics,500,1,500,2023-03-16,USA
-62,Bar Stool,Furniture,70,4,280,2023-03-17,Japan
-63,Stand Mixer,Appliances,250,1,250,2023-03-18,USA
-64,Polo Shirt,Apparel,45,3,135,2023-03-19,UK
-65,Smartwatch,Electronics,220,1,220,2023-03-20,Germany
-66,Desk Lamp,Office Supplies,30,2,60,2023-03-21,USA
-67,Sectional Sofa,Furniture,1500,1,1500,2023-03-22,Canada
-68,Rice Cooker,Appliances,50,1,50,2023-03-23,USA
-69,Heels,Footwear,100,1,100,2023-03-24,Australia
-70,Gloves,Accessories,20,5,100,2023-03-25,France
-71,Drone,Electronics,350,1,350,2023-03-26,USA
-72,Ottoman,Furniture,90,1,90,2023-03-27,Japan
-73,Juicer,Appliances,90,1,90,2023-03-28,USA
-74,Shorts,Apparel,40,3,120,2023-03-29,UK
-75,Fitness Tracker,Electronics,70,2,140,2023-03-30,Germany
-76,Shredder,Office Supplies,60,1,60,2023-03-31,USA
-77,End Table,Furniture,60,2,120,2023-04-01,Canada
-78,Slow Cooker,Appliances,70,1,70,2023-04-02,USA
-79,Flats,Footwear,50,2,100,2023-04-03,Australia
-80,Handbag,Accessories,150,1,150,2023-04-04,France
-81,Projector,Electronics,280,1,280,2023-04-05,USA
-82,Accent Chair,Furniture,220,1,220,2023-04-06,Japan
-83,Espresso Machine,Appliances,300,1,300,2023-04-07,USA
-84,Swimsuit,Apparel,65,1,65,2023-04-08,UK
-85,E-reader,Electronics,120,1,120,2023-04-09,Germany
-86,Paper,Office Supplies,10,10,100,2023-04-10,USA
-87,Dining Chairs,Furniture,80,4,320,2023-04-11,Canada
-88,Grill,Appliances,200,1,200,2023-04-12,USA
-89,Loafers,Footwear,75,1,75,2023-04-13,Australia
-90,Jewelry Box,Accessories,45,1,45,2023-04-14,France
-91,VR Headset,Electronics,400,1,400,2023-04-15,USA
-92,Recliner,Furniture,400,1,400,2023-04-16,Japan
-93,Waffle Maker,Appliances,40,1,40,2023-04-17,USA
-94,Suit,Apparel,300,1,300,2023-04-18,UK
-95,Portable Speaker,Electronics,60,2,120,2023-04-19,Germany
-96,Pens,Office Supplies,2,50,100,2023-04-20,USA
-97,Patio Set,Furniture,600,1,600,2023-04-21,Canada
-98,Popcorn Maker,Appliances,30,1,30,2023-04-22,USA
-99,Wedges,Footwear,80,1,80,2023-04-23,Australia
-100,Tie,Accessories,25,4,100,2023-04-24,France
+3,T-Shirt,Clothing,25,5,125,2023-01-17,UK
+4,Fiction Novel,Books,15,10,150,2023-01-18,Australia
+5,Coffee Maker,Home Goods,80,1,80,2023-01-19,Germany
+6,Jeans,Clothing,75,3,225,2023-01-20,USA
+7,Tablet,Electronics,450,2,900,2023-01-21,Japan
+8,Biography,Books,20,5,100,2023-01-22,Canada
+9,Jacket,Clothing,120,1,120,2023-01-23,France
+10,Headphones,Electronics,150,4,600,2023-01-24,USA
+11,Blender,Home Goods,60,1,60,2023-01-25,UK
+12,Smartwatch,Electronics,250,1,250,2023-01-26,Germany
+13,Sneakers,Clothing,90,2,180,2023-01-27,Australia
+14,Science Journal,Books,30,8,240,2023-01-28,USA
+15,T-Shirt,Clothing,25,10,250,2023-01-29,Canada
+16,Laptop,Electronics,1200,1,1200,2023-01-30,Japan
+17,Fiction Novel,Books,15,4,60,2023-01-31,UK
+18,Smartphone,Electronics,800,1,800,2023-02-01,France
+19,Jeans,Clothing,75,2,150,2023-02-02,USA
+20,Coffee Maker,Home Goods,80,1,80,2023-02-03,Germany
+21,Tablet,Electronics,450,3,1350,2023-02-04,Australia
+22,Jacket,Clothing,120,2,240,2023-02-05,Canada
+23,Headphones,Electronics,150,1,150,2023-02-06,USA
+24,Biography,Books,20,6,120,2023-02-07,UK
+25,Blender,Home Goods,60,2,120,2023-02-08,Japan
+26,Smartwatch,Electronics,250,1,250,2023-02-09,France
+27,Sneakers,Clothing,90,3,270,2023-02-10,USA
+28,Science Journal,Books,30,5,150,2023-02-11,Germany
+29,T-Shirt,Clothing,25,8,200,2023-02-12,Canada
+30,Laptop,Electronics,1200,1,1200,2023-02-13,Australia
+31,Smartphone,Electronics,800,2,1600,2023-02-14,USA
+32,Fiction Novel,Books,15,7,105,2023-02-15,UK
+33,Coffee Maker,Home Goods,80,1,80,2023-02-16,Japan
+34,Jeans,Clothing,75,4,300,2023-02-17,France
+35,Tablet,Electronics,450,1,450,2023-02-18,USA
+36,Biography,Books,20,3,60,2023-02-19,Germany
+37,Jacket,Clothing,120,1,120,2023-02-20,Canada
+38,Headphones,Electronics,150,5,750,2023-02-21,Australia
+39,Blender,Home Goods,60,1,60,2023-02-22,USA
+40,Smartwatch,Electronics,250,2,500,2023-02-23,UK
+41,Sneakers,Clothing,90,1,90,2023-02-24,Japan
+42,Science Journal,Books,30,9,270,2023-02-25,France
+43,T-Shirt,Clothing,25,12,300,2023-02-26,USA
+44,Laptop,Electronics,1200,1,1200,2023-02-27,Germany
+45,Fiction Novel,Books,15,2,30,2023-02-28,Canada
+46,Smartphone,Electronics,800,1,800,2023-03-01,Australia
+47,Jeans,Clothing,75,1,75,2023-03-02,USA
+48,Coffee Maker,Home Goods,80,2,160,2023-03-03,UK
+49,Tablet,Electronics,450,2,900,2023-03-04,Japan
+50,Biography,Books,20,8,160,2023-03-05,France
+51,Jacket,Clothing,120,3,360,2023-03-06,USA
+52,Headphones,Electronics,150,2,300,2023-03-07,Germany
+53,Blender,Home Goods,60,1,60,2023-03-08,Canada
+54,Smartwatch,Electronics,250,1,250,2023-03-09,Australia
+55,Sneakers,Clothing,90,4,360,2023-03-10,USA
+56,Science Journal,Books,30,1,30,2023-03-11,UK
+57,T-Shirt,Clothing,25,6,150,2023-03-12,Japan
+58,Laptop,Electronics,1200,1,1200,2023-03-13,France
+59,Fiction Novel,Books,15,5,75,2023-03-14,USA
+60,Smartphone,Electronics,800,1,800,2023-03-15,Germany
+61,Jeans,Clothing,75,2,150,2023-03-16,Canada
+62,Coffee Maker,Home Goods,80,1,80,2023-03-17,Australia
+63,Tablet,Electronics,450,1,450,2023-03-18,USA
+64,Biography,Books,20,10,200,2023-03-19,UK
+65,Jacket,Clothing,120,1,120,2023-03-20,Japan
+66,Headphones,Electronics,150,3,450,2023-03-21,France
+67,Blender,Home Goods,60,2,120,2023-03-22,USA
+68,Smartwatch,Electronics,250,1,250,2023-03-23,Germany
+69,Sneakers,Clothing,90,2,180,2023-03-24,Canada
+70,Science Journal,Books,30,7,210,2023-03-25,Australia
+71,T-Shirt,Clothing,25,4,100,2023-03-26,USA
+72,Laptop,Electronics,1200,1,1200,2023-03-27,UK
+73,Fiction Novel,Books,15,1,15,2023-03-28,Japan
+74,Smartphone,Electronics,800,1,800,2023-03-29,France
+75,Jeans,Clothing,75,5,375,2023-03-30,USA
+76,Coffee Maker,Home Goods,80,1,80,2023-03-31,Germany
+77,Tablet,Electronics,450,2,900,2023-04-01,Canada
+78,Biography,Books,20,2,40,2023-04-02,Australia
+79,Jacket,Clothing,120,1,120,2023-04-03,USA
+80,Headphones,Electronics,150,1,150,2023-04-04,UK
+81,Blender,Home Goods,60,3,180,2023-04-05,Japan
+82,Smartwatch,Electronics,250,2,500,2023-04-06,France
+83,Sneakers,Clothing,90,1,90,2023-04-07,USA
+84,Science Journal,Books,30,6,180,2023-04-08,Germany
+85,T-Shirt,Clothing,25,9,225,2023-04-09,Canada
+86,Laptop,Electronics,1200,1,1200,2023-04-10,Australia
+87,Fiction Novel,Books,15,3,45,2023-04-11,USA
+88,Smartphone,Electronics,800,1,800,2023-04-12,UK
+89,Jeans,Clothing,75,2,150,2023-04-13,Japan
+90,Coffee Maker,Home Goods,80,1,80,2023-04-14,France
+91,Tablet,Electronics,450,1,450,2023-04-15,USA
+92,Biography,Books,20,4,80,2023-04-16,Germany
+93,Jacket,Clothing,120,2,240,2023-04-17,Canada
+94,Headphones,Electronics,150,4,600,2023-04-18,Australia
+95,Blender,Home Goods,60,1,60,2023-04-19,USA
+96,Smartwatch,Electronics,250,1,250,2023-04-20,UK
+97,Sneakers,Clothing,90,3,270,2023-04-21,Japan
+98,Science Journal,Books,30,2,60,2023-04-22,France
+99,T-Shirt,Clothing,25,7,175,2023-04-23,USA
+100,Laptop,Electronics,1200,1,1200,2023-04-24,Germany
