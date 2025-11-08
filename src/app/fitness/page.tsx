@@ -563,8 +563,41 @@ function BodyArena() {
     );
   }
 
+const navLinks = [
+    { name: 'Scheduler', href: '#scheduler' },
+    { name: 'Yoga & Home', href: '#yoga-home' },
+    { name: 'Diet Planner', href: '#diet-planner' },
+    { name: 'Health Q&A', href: '#health-qna' },
+    { name: 'Body Arena', href: '#body-arena' },
+  ];
+  
+function FitnessNav() {
+return (
+    <nav className="sticky top-[65px] z-40 bg-background/80 backdrop-blur-md border-b">
+    <div className="container mx-auto flex justify-center items-center p-2">
+        <div className="flex space-x-4">
+        {navLinks.map((link) => (
+            <Button key={link.name} variant="ghost" asChild>
+            <Link href={link.href} onClick={(e) => {
+                e.preventDefault();
+                document.querySelector(link.href)?.scrollIntoView({
+                    behavior: 'smooth'
+                });
+            }}>
+                {link.name}
+            </Link>
+            </Button>
+        ))}
+        </div>
+    </div>
+    </nav>
+);
+}
+
 export default function FitnessPage() {
   return (
+    <>
+    <FitnessNav />
     <div className="container mx-auto py-8 px-4 flex-1">
        <header className="text-center mb-12">
         <h1 className="text-4xl md:text-5xl font-bold font-headline text-primary">Your Fitness Path</h1>
@@ -574,12 +607,23 @@ export default function FitnessPage() {
       </header>
 
       <div className="flex flex-col gap-8 max-w-7xl mx-auto">
-        <WorkoutScheduler />
-        <YogaAndHomeWorkout />
-        <DietPlanner />
-        <HealthQnA />
-        <BodyArena />
+        <section id="scheduler">
+            <WorkoutScheduler />
+        </section>
+        <section id="yoga-home">
+            <YogaAndHomeWorkout />
+        </section>
+        <section id="diet-planner">
+            <DietPlanner />
+        </section>
+        <section id="health-qna">
+            <HealthQnA />
+        </section>
+        <section id="body-arena">
+            <BodyArena />
+        </section>
       </div>
     </div>
+    </>
   );
 }
