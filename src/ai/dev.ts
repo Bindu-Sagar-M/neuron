@@ -10,3 +10,4 @@ import '@/ai/flows/generate-practice-exam.ts';
 import '@/ai/flows/find-videos.ts';
 import '@/ai/flows/find-articles.ts';
 import '@/ai/flows/find-examples.ts';
+import '@/ai/flows/generate-rapid-questions.ts';

@@ -29,6 +29,7 @@ import {
 } from '@/ai/flows/generate-flashcards';
 import { generateQuiz, type QuizQuestion } from '@/ai/flows/generate-quiz';
 import { generateFaqs, type FAQ } from '@/ai/flows/generate-faqs';
+import { generateRapidQuestions, type RapidQuestion } from '@/ai/flows/generate-rapid-questions';
 import {
   Dialog,
   DialogContent,
@@ -268,6 +269,78 @@ function FaqsDialog({ topic }: { topic: string }) {
     );
 }
 
+function RapidQuestionsDialog({ topic }: { topic: string }) {
+  const [questions, setQuestions] = useState<RapidQuestion[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [visibleAnswer, setVisibleAnswer] = useState<number | null>(null);
+
+  const handleGenerate = async () => {
+    setIsLoading(true);
+    setError(null);
+    setQuestions([]);
+    setVisibleAnswer(null);
+    try {
+      const result = await generateRapidQuestions({ topic });
+      setQuestions(result.questions);
+    } catch (e) {
+      setError('Failed to generate questions. Please try again.');
+      console.error(e);
+    }
+    setIsLoading(false);
+  };
+
+  return (
+    <Dialog onOpenChange={(open) => !open && setQuestions([])}>
+      <DialogTrigger asChild>
+        <Button variant="outline">
+          <FileQuestion className="mr-2" /> Rapid Questions
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Rapid Questions for: {topic}</DialogTitle>
+          <DialogDescription>
+            Test your quick recall. Click a question to reveal the answer.
+          </DialogDescription>
+        </DialogHeader>
+        <Button onClick={handleGenerate} disabled={isLoading}>
+          {isLoading ? 'Generating...' : 'Generate New Questions'}
+        </Button>
+        {isLoading && (
+          <div className="space-y-4">
+            <Skeleton className="h-12" />
+            <Skeleton className="h-12" />
+          </div>
+        )}
+        {error && <p className="text-destructive">{error}</p>}
+        {questions.length > 0 && (
+          <ScrollArea className="h-96">
+            <div className="space-y-2">
+              {questions.map((q, index) => (
+                <div key={index} className="rounded-lg border p-3">
+                  <p
+                    className="font-semibold cursor-pointer"
+                    onClick={() =>
+                      setVisibleAnswer(visibleAnswer === index ? null : index)
+                    }
+                  >
+                    {q.question}
+                  </p>
+                  {visibleAnswer === index && (
+                    <p className="text-primary mt-2">{q.answer}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </ScrollArea>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+
 function PracticeExamDialog({
   topic,
   description,
@@ -452,9 +525,7 @@ export function ExplanationView({
         <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <FlashcardsDialog topic={topic} />
           <QuizDialog topic={topic} />
-          <Button variant="outline" disabled>
-            <FileQuestion className="mr-2" /> Rapid Questions
-          </Button>
+          <RapidQuestionsDialog topic={topic} />
           <FaqsDialog topic={topic} />
         </CardContent>
       </Card>
