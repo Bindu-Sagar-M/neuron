@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Calendar as CalendarIcon, Dumbbell, UtensilsCrossed, CheckCircle, XCircle, Heart, Sparkles, HelpCircle, Trophy, Flag, Mountain } from "lucide-react";
 import { generateWorkout, type GeneratedWorkout } from '@/ai/flows/generate-workout';
 import { generateDietPlan, type GeneratedDietPlan } from '@/ai/flows/generate-diet-plan';
-import { generateYogaPoses, type GeneratedYogaPose } from '@/ai*flows/generate-yoga-poses';
+import { generateYogaPoses, type GeneratedYogaPose } from '@/ai/flows/generate-yoga-poses';
 import { generateHomeWorkout, type GeneratedHomeWorkout } from '@/ai/flows/generate-home-workout';
 import { answerHealthQuestion, type AnswerHealthQuestionOutput } from '@/ai/flows/answer-health-question';
 import { findCompetitions, type Competition } from '@/ai/flows/find-competitions';
