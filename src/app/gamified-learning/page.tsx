@@ -19,12 +19,29 @@ const topicSchema = z.object({
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
+const winMessages = [
+    "You're a star! ✨ Fantastic job!",
+    "Incredible! You've totally nailed it. Keep that brilliant mind working!",
+    "Woohoo! You did it! Your brain is a powerhouse.",
+    "Amazing work! You're getting smarter every second.",
+    "Victory! That was impressive. Time for a little happy dance."
+  ];
+  
+  const loseMessages = [
+    "Almost there! Every guess is a step closer to learning something new.",
+    "That was a tricky one! Don't worry, the best learn from challenges. You've got this!",
+    "Great effort! The most important thing is that you're learning. Let's try another!",
+    "No sweat! Learning is a journey, not a race. You're doing great!",
+    "You gave it a good shot! Ready to conquer the next one?"
+  ];
+
 export default function GamifiedLearningPage() {
   const [challenge, setChallenge] = useState<{ term: string; hint: string } | null>(null);
   const [gameState, setGameState] = useState<'idle' | 'loading' | 'playing' | 'won' | 'lost'>('idle');
   const [guessedLetters, setGuessedLetters] = useState<string[]>([]);
   const [incorrectGuesses, setIncorrectGuesses] = useState(0);
   const [score, setScore] = useState(0);
+  const [encouragement, setEncouragement] = useState('');
   
   const MAX_INCORRECT_GUESSES = 6;
 
@@ -41,23 +58,28 @@ export default function GamifiedLearningPage() {
   }, [termToGuess, guessedLetters]);
 
   useEffect(() => {
+    if (gameState !== 'playing') return;
     if (termToGuess && displayedWord.replace(/ /g, '') === termToGuess.replace(/ /g, '')) {
       setGameState('won');
       setScore(prev => prev + (100 - incorrectGuesses * 10));
+      setEncouragement(winMessages[Math.floor(Math.random() * winMessages.length)]);
     }
-  }, [displayedWord, termToGuess, incorrectGuesses]);
+  }, [displayedWord, termToGuess, incorrectGuesses, gameState]);
 
   useEffect(() => {
+    if (gameState !== 'playing') return;
     if (incorrectGuesses >= MAX_INCORRECT_GUESSES) {
       setGameState('lost');
+      setEncouragement(loseMessages[Math.floor(Math.random() * loseMessages.length)]);
     }
-  }, [incorrectGuesses]);
+  }, [incorrectGuesses, gameState]);
 
   const handleStartGame = async (values: z.infer<typeof topicSchema>) => {
     setGameState('loading');
     setGuessedLetters([]);
     setIncorrectGuesses(0);
     setChallenge(null);
+    setEncouragement('');
 
     try {
       const result = await generateGameChallenge({ topic: values.topic });
@@ -109,8 +131,10 @@ export default function GamifiedLearningPage() {
             <p className="text-4xl font-bold tracking-widest font-mono">{displayedWord}</p>
 
             {gameState === 'won' && <p className="text-2xl font-bold text-green-500">You won! 🎉</p>}
-            {gameState === 'lost' && <p className="text-2xl font-bold text-red-500">You lost! The word was: {termToGuess}</p>}
+            {gameState === 'lost' && <p className="text-2xl font-bold text-red-500">Nice try! The word was: {termToGuess}</p>}
             
+            {encouragement && <p className="text-muted-foreground text-lg mt-2 animate-in fade-in duration-500">{encouragement}</p>}
+
             <div className="flex flex-wrap gap-2 justify-center max-w-lg mx-auto py-4">
               {ALPHABET.map(letter => (
                 <Button
@@ -160,29 +184,4 @@ export default function GamifiedLearningPage() {
         </CardHeader>
         <CardContent className="space-y-8">
             <Form {...form}>
-                 <form onSubmit={form.handleSubmit(handleStartGame)} className="flex flex-col sm:flex-row items-start gap-4 justify-center">
-                    <FormField
-                    control={form.control}
-                    name="topic"
-                    render={({ field }) => (
-                        <FormItem className="w-full">
-                        <FormLabel className="sr-only">Topic</FormLabel>
-                        <FormControl>
-                            <Input placeholder="e.g., Photosynthesis, American Revolution" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                    <Button type="submit" disabled={gameState === 'loading'}>
-                        {gameState === 'loading' ? 'Starting...' : 'Start New Game'}
-                    </Button>
-                </form>
-            </Form>
-
-            {renderGameContent()}
-        </CardContent>
-      </Card>
-    </main>
-  );
-}
+                 <form onSubmit={form.handleSubmit(handleStartG
