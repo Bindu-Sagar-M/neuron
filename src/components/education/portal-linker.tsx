@@ -27,17 +27,10 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-  useForm,
-} from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '../ui/form';
 
 const colleges = [
   { value: 'university_of_bangalore', label: 'University of Bangalore' },
@@ -193,40 +186,42 @@ export function PortalLinker() {
                 Provide your campus ID and registered phone number.
               </DialogDescription>
             </DialogHeader>
-            <form onSubmit={detailsForm.handleSubmit(onDetailsSubmit)} className="space-y-4 py-4">
-               <FormField
-                  control={detailsForm.control}
-                  name="campusId"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Campus ID</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., 12345" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                 <FormField
-                  control={detailsForm.control}
-                  name="phone"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Registered Phone Number</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., 9876543210" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                 <DialogFooter>
-                    <Button type="submit" disabled={isLoading}>
-                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Get OTP
-                    </Button>
-                </DialogFooter>
-            </form>
+            <Form {...detailsForm}>
+              <form onSubmit={detailsForm.handleSubmit(onDetailsSubmit)} className="space-y-4 py-4">
+                <FormField
+                    control={detailsForm.control}
+                    name="campusId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Campus ID</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., 12345" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={detailsForm.control}
+                    name="phone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Registered Phone Number</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., 9876543210" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <DialogFooter>
+                      <Button type="submit" disabled={isLoading}>
+                      {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                      Get OTP
+                      </Button>
+                  </DialogFooter>
+              </form>
+            </Form>
           </>
         );
         case 'verifyOtp':
@@ -238,27 +233,29 @@ export function PortalLinker() {
                 Enter the 6-digit OTP sent to your registered phone number. (Hint: use 123456)
               </DialogDescription>
             </DialogHeader>
-            <form onSubmit={otpForm.handleSubmit(onOtpSubmit)} className="space-y-4 py-4">
-                <FormField
-                  control={otpForm.control}
-                  name="otp"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>One-Time Password</FormLabel>
-                      <FormControl>
-                        <Input placeholder="- - - - - -" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                 <DialogFooter>
-                    <Button type="submit" disabled={isLoading}>
-                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Verify & Link Portal
-                    </Button>
-                </DialogFooter>
-            </form>
+            <Form {...otpForm}>
+              <form onSubmit={otpForm.handleSubmit(onOtpSubmit)} className="space-y-4 py-4">
+                  <FormField
+                    control={otpForm.control}
+                    name="otp"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>One-Time Password</FormLabel>
+                        <FormControl>
+                          <Input placeholder="- - - - - -" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <DialogFooter>
+                      <Button type="submit" disabled={isLoading}>
+                      {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                      Verify & Link Portal
+                      </Button>
+                  </DialogFooter>
+              </form>
+            </Form>
           </>
         );
       case 'success':
