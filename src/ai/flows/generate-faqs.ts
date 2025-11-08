@@ -15,7 +15,7 @@ const GenerateFaqsInputSchema = z.object({
 });
 export type GenerateFaqsInput = z.infer<typeof GenerateFaqsInputSchema>;
 
-export const FAQSchema = z.object({
+const FAQSchema = z.object({
     question: z.string().describe('The frequently asked question.'),
     answer: z.string().describe('The answer to the question.'),
 });
@@ -29,28 +29,27 @@ export type GenerateFaqsOutput = z.infer<typeof GenerateFaqsOutputSchema>;
 export async function generateFaqs(
   input: GenerateFaqsInput
 ): Promise<GenerateFaqsOutput> {
+  const prompt = ai.definePrompt({
+    name: 'generateFaqsPrompt',
+    input: { schema: GenerateFaqsInputSchema },
+    output: { schema: GenerateFaqsOutputSchema },
+    prompt: `You are a helpful assistant. Generate a list of 5 frequently asked questions (FAQs) for the following topic:
+
+  Topic: {{{topic}}}
+
+  For each FAQ, provide a clear 'question' and a concise 'answer'.`,
+  });
+
+  const generateFaqsFlow = ai.defineFlow(
+    {
+      name: 'generateFaqsFlow',
+      inputSchema: GenerateFaqsInputSchema,
+      outputSchema: GenerateFaqsOutputSchema,
+    },
+    async (input) => {
+      const { output } = await prompt(input);
+      return output!;
+    }
+  );
   return generateFaqsFlow(input);
 }
-
-const prompt = ai.definePrompt({
-  name: 'generateFaqsPrompt',
-  input: { schema: GenerateFaqsInputSchema },
-  output: { schema: GenerateFaqsOutputSchema },
-  prompt: `You are a helpful assistant. Generate a list of 5 frequently asked questions (FAQs) for the following topic:
-
-Topic: {{{topic}}}
-
-For each FAQ, provide a clear 'question' and a concise 'answer'.`,
-});
-
-const generateFaqsFlow = ai.defineFlow(
-  {
-    name: 'generateFaqsFlow',
-    inputSchema: GenerateFaqsInputSchema,
-    outputSchema: GenerateFaqsOutputSchema,
-  },
-  async (input) => {
-    const { output } = await prompt(input);
-    return output!;
-  }
-);

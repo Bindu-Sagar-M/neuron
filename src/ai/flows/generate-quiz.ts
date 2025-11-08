@@ -15,7 +15,7 @@ const GenerateQuizInputSchema = z.object({
 });
 export type GenerateQuizInput = z.infer<typeof GenerateQuizInputSchema>;
 
-export const QuizQuestionSchema = z.object({
+const QuizQuestionSchema = z.object({
   text: z.string().describe('The text of the quiz question.'),
   correctAnswer: z.string().describe('The correct answer.'),
   incorrectAnswers: z.array(z.string()).describe('A list of incorrect answers.'),
@@ -32,29 +32,28 @@ export type GenerateQuizOutput = z.infer<typeof GenerateQuizOutputSchema>;
 export async function generateQuiz(
   input: GenerateQuizInput
 ): Promise<GenerateQuizOutput> {
+  const prompt = ai.definePrompt({
+    name: 'generateQuizPrompt',
+    input: { schema: GenerateQuizInputSchema },
+    output: { schema: GenerateQuizOutputSchema },
+    prompt: `You are an expert quiz creator. Generate a 5-question multiple-choice quiz for the following topic:
+
+  Topic: {{{topic}}}
+
+  Each question should have a 'text' field, one 'correctAnswer', and a list of 3 'incorrectAnswers'.
+  Ensure the questions cover a range of difficulties and are relevant to the core concepts of the topic.`,
+  });
+
+  const generateQuizFlow = ai.defineFlow(
+    {
+      name: 'generateQuizFlow',
+      inputSchema: GenerateQuizInputSchema,
+      outputSchema: GenerateQuizOutputSchema,
+    },
+    async (input) => {
+      const { output } = await prompt(input);
+      return output!;
+    }
+  );
   return generateQuizFlow(input);
 }
-
-const prompt = ai.definePrompt({
-  name: 'generateQuizPrompt',
-  input: { schema: GenerateQuizInputSchema },
-  output: { schema: GenerateQuizOutputSchema },
-  prompt: `You are an expert quiz creator. Generate a 5-question multiple-choice quiz for the following topic:
-
-Topic: {{{topic}}}
-
-Each question should have a 'text' field, one 'correctAnswer', and a list of 3 'incorrectAnswers'.
-Ensure the questions cover a range of difficulties and are relevant to the core concepts of the topic.`,
-});
-
-const generateQuizFlow = ai.defineFlow(
-  {
-    name: 'generateQuizFlow',
-    inputSchema: GenerateQuizInputSchema,
-    outputSchema: GenerateQuizOutputSchema,
-  },
-  async (input) => {
-    const { output } = await prompt(input);
-    return output!;
-  }
-);
