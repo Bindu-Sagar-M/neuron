@@ -10,17 +10,260 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { getExplanationAction } from '@/app/actions';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { debounce } from '@/lib/utils';
+import {
+  generateFlashcards,
+  type Flashcard,
+} from '@/ai/flows/generate-flashcards';
+import { generateQuiz, type QuizQuestion } from '@/ai/flows/generate-quiz';
+import { generateFaqs, type FAQ } from '@/ai/flows/generate-faqs';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogDescription,
+  DialogClose,
+} from '@/components/ui/dialog';
+import { ScrollArea } from '../ui/scroll-area';
 
 interface ExplanationViewProps {
   topic: string;
   initialExplanation: string;
+}
+
+function FlashcardsDialog({ topic }: { topic: string }) {
+  const [flashcards, setFlashcards] = useState<Flashcard[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [flippedCard, setFlippedCard] = useState<number | null>(null);
+
+  const handleGenerate = async () => {
+    setIsLoading(true);
+    setError(null);
+    setFlashcards([]);
+    try {
+      const result = await generateFlashcards({ topic });
+      setFlashcards(result.flashcards);
+    } catch (e) {
+      setError('Failed to generate flashcards. Please try again.');
+      console.error(e);
+    }
+    setIsLoading(false);
+  };
+
+  return (
+    <Dialog onOpenChange={(open) => !open && setFlashcards([])}>
+      <DialogTrigger asChild>
+        <Button variant="outline">
+          <BookCopy className="mr-2" /> Flashcards
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Flashcards for: {topic}</DialogTitle>
+          <DialogDescription>
+            Click on a card to flip it. Click the button to generate new cards.
+          </DialogDescription>
+        </DialogHeader>
+        <Button onClick={handleGenerate} disabled={isLoading}>
+          {isLoading ? 'Generating...' : 'Generate Flashcards'}
+        </Button>
+        {isLoading && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Skeleton className="h-40" />
+            <Skeleton className="h-40" />
+          </div>
+        )}
+        {error && <p className="text-destructive">{error}</p>}
+        {flashcards.length > 0 && (
+          <ScrollArea className="h-96">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-1">
+              {flashcards.map((card, index) => (
+                <div
+                  key={index}
+                  className="relative h-40 cursor-pointer"
+                  onClick={() =>
+                    setFlippedCard(flippedCard === index ? null : index)
+                  }
+                >
+                  <div
+                    className={`absolute w-full h-full p-4 border rounded-lg flex items-center justify-center text-center transition-transform duration-500 backface-hidden ${
+                      flippedCard === index ? 'rotate-y-180' : ''
+                    }`}
+                  >
+                    <p>{card.front}</p>
+                  </div>
+                  <div
+                    className={`absolute w-full h-full p-4 border rounded-lg flex items-center justify-center text-center transition-transform duration-500 backface-hidden rotate-y-180 ${
+                      flippedCard === index ? 'rotate-y-0' : ''
+                    } bg-secondary`}
+                  >
+                    <p>{card.back}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </ScrollArea>
+        )}
+        <style jsx>{`
+          .backface-hidden {
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+          }
+          .rotate-y-180 {
+            transform: rotateY(180deg);
+          }
+          .rotate-y-0 {
+            transform: rotateY(0deg);
+          }
+          .relative {
+            perspective: 1000px;
+          }
+        `}</style>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function QuizDialog({ topic }: { topic: string }) {
+  const [questions, setQuestions] = useState<QuizQuestion[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleGenerate = async () => {
+    setIsLoading(true);
+    setError(null);
+    setQuestions([]);
+    try {
+      const result = await generateQuiz({ topic });
+      setQuestions(result.questions);
+    } catch (e) {
+      setError('Failed to generate quiz. Please try again.');
+      console.error(e);
+    }
+    setIsLoading(false);
+  };
+
+  return (
+    <Dialog onOpenChange={(open) => !open && setQuestions([])}>
+      <DialogTrigger asChild>
+        <Button variant="outline">
+          <ListChecks className="mr-2" /> Create Quiz
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Quiz on: {topic}</DialogTitle>
+          <DialogDescription>
+            Test your knowledge. Generate a new quiz at any time.
+          </DialogDescription>
+        </DialogHeader>
+        <Button onClick={handleGenerate} disabled={isLoading}>
+          {isLoading ? 'Generating...' : 'Generate Quiz'}
+        </Button>
+        {isLoading && (
+          <div className="space-y-4">
+            <Skeleton className="h-20" />
+            <Skeleton className="h-20" />
+          </div>
+        )}
+        {error && <p className="text-destructive">{error}</p>}
+        {questions.length > 0 && (
+          <ScrollArea className="h-96">
+            <div className="space-y-6">
+              {questions.map((q, index) => (
+                <div key={index}>
+                  <p className="font-semibold">
+                    {index + 1}. {q.text}
+                  </p>
+                  <ul className="list-disc pl-5 mt-2 space-y-1">
+                    {q.incorrectAnswers.concat(q.correctAnswer).sort().map((ans, i) => (
+                      <li key={i}>{ans}</li>
+                    ))}
+                  </ul>
+                   <p className="text-sm text-primary mt-2">Correct Answer: {q.correctAnswer}</p>
+                </div>
+              ))}
+            </div>
+          </ScrollArea>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function FaqsDialog({ topic }: { topic: string }) {
+    const [faqs, setFaqs] = useState<FAQ[]>([]);
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    const handleGenerate = async () => {
+        setIsLoading(true);
+        setError(null);
+        setFaqs([]);
+        try {
+            const result = await generateFaqs({ topic });
+            setFaqs(result.faqs);
+        } catch (e) {
+            setError('Failed to generate FAQs. Please try again.');
+            console.error(e);
+        }
+        setIsLoading(false);
+    };
+
+    return (
+        <Dialog onOpenChange={(open) => !open && setFaqs([])}>
+            <DialogTrigger asChild>
+                <Button variant="outline">
+                    <MessageSquareQuote className="mr-2" /> FAQs
+                </Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>FAQs for: {topic}</DialogTitle>
+                    <DialogDescription>
+                        Frequently asked questions about this topic.
+                    </DialogDescription>
+                </DialogHeader>
+                <Button onClick={handleGenerate} disabled={isLoading}>
+                    {isLoading ? 'Generating...' : 'Generate FAQs'}
+                </Button>
+                {isLoading && (
+                    <div className="space-y-4">
+                        <Skeleton className="h-16" />
+                        <Skeleton className="h-16" />
+                    </div>
+                )}
+                {error && <p className="text-destructive">{error}</p>}
+                {faqs.length > 0 && (
+                    <ScrollArea className="h-96">
+                        <div className="space-y-4">
+                            {faqs.map((faq, index) => (
+                                <div key={index}>
+                                    <p className="font-semibold">{faq.question}</p>
+                                    <p className="text-muted-foreground">{faq.answer}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </ScrollArea>
+                )}
+            </DialogContent>
+        </Dialog>
+    );
 }
 
 export function ExplanationView({
@@ -48,7 +291,9 @@ export function ExplanationView({
     [topic]
   );
 
-  const debouncedUpdate = useCallback(debounce(updateExplanation, 500), [updateExplanation]);
+  const debouncedUpdate = useCallback(debounce(updateExplanation, 500), [
+    updateExplanation,
+  ]);
 
   const handleSliderChange = (value: number[]) => {
     setDifficulty(value[0]);
@@ -63,7 +308,8 @@ export function ExplanationView({
             {topic}
           </CardTitle>
           <CardDescription>
-            Here's a simple breakdown. Adjust the difficulty to your comfort level.
+            Here's a simple breakdown. Adjust the difficulty to your comfort
+            level.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -94,7 +340,9 @@ export function ExplanationView({
           ) : (
             <div
               className="prose prose-lg max-w-none dark:prose-invert"
-              dangerouslySetInnerHTML={{ __html: explanation.replace(/\n/g, '<br />') }}
+              dangerouslySetInnerHTML={{
+                __html: explanation.replace(/\n/g, '<br />'),
+              }}
             />
           )}
         </CardContent>
@@ -111,18 +359,12 @@ export function ExplanationView({
           </CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Button variant="outline" disabled>
-            <BookCopy className="mr-2" /> Flashcards
-          </Button>
-          <Button variant="outline" disabled>
-            <ListChecks className="mr-2" /> Create Quiz
-          </Button>
+          <FlashcardsDialog topic={topic} />
+          <QuizDialog topic={topic} />
           <Button variant="outline" disabled>
             <FileQuestion className="mr-2" /> Rapid Questions
           </Button>
-          <Button variant="outline" disabled>
-            <MessageSquareQuote className="mr-2" /> FAQs
-          </Button>
+          <FaqsDialog topic={topic} />
         </CardContent>
       </Card>
 
