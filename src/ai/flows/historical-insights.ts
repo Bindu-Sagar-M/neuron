@@ -9,8 +9,9 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { getFirestore, collection, query, where, getDocs, orderBy, limit } from 'firebase/firestore';
-import { initializeFirebase } from '@/firebase';
+import { getFirestore, collection, query, where, getDocs, orderBy, limit } from 'firebase/firestore/lite';
+import { initializeServerAdmin } from '@/firebase/server-admin';
+
 
 const HistoricalInsightsInputSchema = z.object({
   subject: z.string().describe('The subject for which to retrieve search history.'),
@@ -24,7 +25,7 @@ const HistoricalInsightsOutputSchema = z.object({
 export type HistoricalInsightsOutput = z.infer<typeof HistoricalInsightsOutputSchema>;
 
 async function getTopicHistoryFromDB(userId: string, subject: string): Promise<string[]> {
-    const { firestore } = initializeFirebase();
+    const { firestore } = initializeServerAdmin();
     const topicsRef = collection(firestore, `users/${userId}/educationTopics`);
     const q = query(
         topicsRef, 
@@ -64,6 +65,10 @@ const historicalInsightsFlow = ai.defineFlow(
     });
 
     const { output } = await prompt({ userId, subject });
+    // If there is no history, the LLM might return an empty object, so we ensure topicHistory is always an array
+    if (!output?.topicHistory) {
+      return { topicHistory: topicHistory };
+    }
     return output!;
   }
 );
