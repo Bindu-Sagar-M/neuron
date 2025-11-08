@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { explainTopic } from '@/ai/flows/ai-powered-explanations.ts';
 import { ExplanationView } from '@/components/education/explanation-view';
+import { ResourceHub } from '@/components/education/resource-hub';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export const dynamic = 'force-dynamic';
@@ -45,13 +46,14 @@ export default async function LearnPage({
 
   return (
     <div className="flex-1 flex justify-center p-4 md:p-6">
-      <main className="w-full max-w-4xl">
+      <main className="w-full max-w-4xl space-y-8">
         <Suspense fallback={<ExplanationSkeleton />}>
           <ExplanationLoader
             topic={topic}
             initialExplanationPromise={initialExplanationPromise}
           />
         </Suspense>
+        <ResourceHub topic={topic} />
       </main>
     </div>
   );
